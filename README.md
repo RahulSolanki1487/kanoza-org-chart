@@ -56,7 +56,8 @@ Replace `react` with `vue` or `angular` if needed. In your app, install the core
 npm install ../kanoza-tarballs/kanoza-orgchart-core-1.0.0.tgz ../kanoza-tarballs/kanoza-orgchart-react-1.0.0.tgz
 ```
 
-The destination is relative to the package folder, so the files land next to the clone.
+The destination is relative to the package folder, so the files land next to the clone. Angular packs from its
+`dist` folder, so give it one more level: `--pack-destination ../../../../kanoza-tarballs`.
 
 ## React
 
