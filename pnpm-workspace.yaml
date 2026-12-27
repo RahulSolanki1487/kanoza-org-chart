@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - demos/*
+onlyBuiltDependencies:
+  - esbuild
+ignoredBuiltDependencies:
+  - '@parcel/watcher'
+  - lmdb
+  - msgpackr-extract

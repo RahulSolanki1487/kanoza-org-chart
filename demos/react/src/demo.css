@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.demo-controls button {
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.demo-chart {
+  flex: 1;
+  min-height: 0;
+}
