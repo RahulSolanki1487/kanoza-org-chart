@@ -46,6 +46,8 @@ function setup(options: Partial<OrgChartOptions> = {}, overrides: Partial<Contro
     { data: sampleRows, fields: demoFields, ...options },
     {
       layoutEngine: { layout },
+      // The fake element has no cards to focus.
+      nodeFocus: undefined,
       scheduler: scheduler.schedule,
       createBinding: () => {
         bindings.push(fakeBinding());
@@ -184,6 +186,22 @@ describe('events', () => {
     const listener = vi.fn();
     chart.on('dataError', listener);
     expect(listener).not.toHaveBeenCalled();
+  });
+});
+
+describe('keyboard focus', () => {
+  it('keeps one tab stop, and returns the focus to the card when the details close', () => {
+    const nodeFocus = { focus: vi.fn(), isFromKeyboard: () => false };
+    const { chart, node, ids } = setup({ data: small, fields: undefined }, { nodeFocus });
+    const tabStops = () => ids().filter((id) => node(id)?.tabbable);
+    chart.attach(element());
+    expect(tabStops()).toEqual(['a']);
+    chart.nodeClick('c');
+    expect(tabStops()).toEqual(['c']);
+    chart.toggle('b');
+    expect(tabStops()).toEqual(['b']);
+    expect(chart.keyDown('Escape')).toBe(true);
+    expect(nodeFocus.focus).toHaveBeenLastCalledWith(expect.anything(), 'b');
   });
 });
 
@@ -341,11 +359,11 @@ describe('extension points', () => {
   });
 
   it('exports through the injected exporter', async () => {
-    await expect(setup().chart.exportAs('png')).rejects.toThrow('exporter');
+    await expect(setup({}, { exporter: undefined }).chart.exportAs('png')).rejects.toThrow('exporter');
     const exporter = vi.fn(async () => {});
     const { chart } = setup({}, { exporter });
     await chart.exportAs('pdf');
-    expect(exporter).toHaveBeenCalledWith({ format: 'pdf', snapshot: chart.getSnapshot(), element: null });
+    expect(exporter).toHaveBeenCalledWith({ format: 'pdf', getSnapshot: chart.getSnapshot, element: null });
   });
 });
 

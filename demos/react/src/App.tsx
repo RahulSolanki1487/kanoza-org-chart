@@ -1,6 +1,6 @@
 import { KanozaOrgChart } from 'kanoza-orgchart-react';
 import type { KanozaOrgChartHandle, OrgNode } from 'kanoza-orgchart-react';
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   SCENARIO_CHOICES,
   demoDetailFields,
@@ -11,7 +11,7 @@ import {
 } from '../../shared';
 import type { Scenario, ScenarioKey } from '../../shared';
 
-const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar'];
+const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar', 'theme'];
 
 const renderNativeDetail = (person: OrgNode) => (
   <div data-testid="demo-native-detail">
@@ -65,6 +65,10 @@ export function App() {
   const [query, setQuery] = useState(() => window.location.search);
   const scenario = useMemo(() => parseScenario(query), [query]);
   const [lastEvent, setLastEvent] = useState('');
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.bsTheme = scenario.theme;
+  }, [scenario.theme]);
 
   const change = (key: ScenarioKey, value: string) => {
     const params = new URLSearchParams(query);

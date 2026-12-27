@@ -1,9 +1,12 @@
 // Packages that compile the core from source do not include its ambient types by themselves.
 // eslint-disable-next-line @typescript-eslint/triple-slash-reference
 /// <reference path="./d3-flextree.d.ts" />
-import { flextree } from 'd3-flextree';
+import * as d3Flextree from 'd3-flextree';
 import type { FlowRect, FlowSize } from './flow';
 import type { LayoutSpacing } from './spacing';
+
+// The package is UMD to Node, which puts it under `default`, and an ES module to bundlers.
+const { flextree } = (Reflect.get(d3Flextree, 'default') as typeof d3Flextree | undefined) ?? d3Flextree;
 
 export interface Box extends FlowRect {
   readonly id: string;

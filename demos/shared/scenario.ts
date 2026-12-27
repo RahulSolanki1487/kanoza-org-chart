@@ -13,6 +13,7 @@
  * | depth       | a number (none: all levels)    | `initialDepth`                                        |
  * | fields      | standard, custom               | custom passes `detailFields`                          |
  * | errors      | 0, 1                           | adds a duplicate row, for `dataError`                 |
+ * | theme       | light, dark                    | `data-bs-theme` on the page                           |
  * | fail        | ids, comma separated (lazy)    | the first load of these ids is rejected               |
  * | latency     | milliseconds, 400 (lazy)       | delay of the fake server                              |
  */
@@ -31,6 +32,7 @@ const CHOICES = {
   orientation: ['vertical', 'horizontal'],
   fields: ['standard', 'custom'],
   errors: ['0', '1'],
+  theme: ['light', 'dark'],
 } as const;
 
 export type ScenarioKey = keyof typeof CHOICES;

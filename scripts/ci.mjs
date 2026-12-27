@@ -1,5 +1,4 @@
 // Local CI: runs each step in order and stops at the first failure.
-// Add later checks (package checks) to the end of `steps`.
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -9,6 +8,7 @@ const steps = [
   { name: 'typecheck', command: 'corepack pnpm run typecheck' },
   { name: 'test', command: 'corepack pnpm run test' },
   { name: 'build', command: 'corepack pnpm run build' },
+  { name: 'packages', command: 'node scripts/check-packages.mjs' },
   // Does nothing when the browser is already there.
   { name: 'browser', command: 'corepack pnpm exec playwright install chromium' },
   { name: 'e2e', command: 'corepack pnpm exec playwright test' },

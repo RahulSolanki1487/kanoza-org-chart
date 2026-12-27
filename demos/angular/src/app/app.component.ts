@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { SCENARIO_CHOICES, parseScenario } from '../../../shared';
 import type { ScenarioKey } from '../../../shared';
 import { ChartComponent } from './chart.component';
 
-const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar'];
+const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar', 'theme'];
 
 @Component({
   selector: 'demo-root',
@@ -38,6 +38,12 @@ export class AppComponent {
   /** One key; a new one remounts the chart. */
   readonly chartKeys = computed(() => [`${this.scenario().mode} ${this.scenario().errors}`]);
   readonly lastEvent = signal('');
+
+  constructor() {
+    effect(() => {
+      document.documentElement.dataset.bsTheme = this.scenario().theme;
+    });
+  }
 
   change(key: ScenarioKey, event: Event): void {
     const params = new URLSearchParams(this.query());

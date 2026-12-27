@@ -3,6 +3,8 @@ import type { DetailBody, PopoverPosition } from '../details';
 import type { Connector, LayoutEngine, LayoutResult, PositionedNode } from '../layout';
 import type { DetailMode, NodeType, OrgNode, Orientation } from '../types';
 import type { Rect, Transform } from '../viewport';
+import { ancestorsOf } from './expansion';
+import type { ExportFormat } from './ports';
 import { hasUnloadedChildren, teamCountOf } from './state';
 import type { ChartState, ExportStatus, SearchView } from './state';
 
@@ -29,6 +31,8 @@ export interface NodeView extends PositionedNode {
   /** Its children could not be loaded; expanding it tries again. */
   readonly loadFailed: boolean;
   readonly match: boolean;
+  /** The one card with `tabindex="0"`; the others have -1 and are reached with the arrow keys. */
+  readonly tabbable: boolean;
   /** For `aria-level`; 1 for a root. */
   readonly level: number;
   /** For `aria-posinset`, 1-based in the order of `ChartSnapshot.nodes`. */
@@ -81,6 +85,8 @@ export interface ChartSnapshot {
   /** Whether a dotted line is drawn, so that a legend is needed. */
   readonly legend: boolean;
   readonly exportStatus: ExportStatus;
+  /** The choice of the export control. */
+  readonly exportFormat: ExportFormat;
 }
 
 const SEARCH_MESSAGES: Readonly<Record<SearchStatus, string>> = {
@@ -106,10 +112,18 @@ function initialsOf({ name, type }: OrgNode): string {
   return ends.map((word) => [...word][0].toUpperCase()).join('');
 }
 
+/** The focused card, its nearest visible manager when it is hidden, or else the first card. */
+function tabStopOf({ tree, focusedId }: ChartState, positions: readonly PositionedNode[]): string | undefined {
+  const visible = new Set(positions.map(({ id }) => id));
+  const wanted = focusedId === null ? [] : [focusedId, ...ancestorsOf(tree, focusedId)];
+  return wanted.find((id) => visible.has(id)) ?? positions[0]?.id;
+}
+
 function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): NodeView[] {
   const { tree } = state;
   const levels = new Map<string | null, number>([[null, 0]]);
   const placed = new Map<string | null, number>();
+  const tabStop = tabStopOf(state, positions);
 
   return positions.flatMap((position) => {
     const { id } = position;
@@ -137,6 +151,7 @@ function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): N
       loading: state.loads.get(id) === 'loading',
       loadFailed: state.loads.get(id) === 'failed',
       match: state.matchIds.has(id),
+      tabbable: id === tabStop,
       level,
       posInSet,
       setSize: siblings?.length ?? 1,
@@ -190,7 +205,7 @@ function reuseItems<T extends { readonly id: string }>(previous: readonly T[] = 
 }
 
 const LAYOUT_KEYS = ['tree', 'expandedIds', 'sizes', 'orientation', 'compact'] as const satisfies (keyof ChartState)[];
-const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'loads', 'matchIds'] as const;
+const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'focusedId', 'loads', 'matchIds'] as const;
 const DETAIL_KEYS = ['tree', 'selectedId', 'detailOptions', 'nativeTemplate'] as const satisfies (keyof ChartState)[];
 
 /** Turns states into snapshots, and runs the layout only when something it depends on changed. */
@@ -229,6 +244,7 @@ export function createSnapshotSelector(engine: LayoutEngine): (state: ChartState
       toolbar: state.toolbar,
       legend: connectors.some(({ kind }) => kind === 'dashed'),
       exportStatus: state.exportStatus,
+      exportFormat: state.exportFormat,
     });
     last = { state, layout, content, snapshot };
     return snapshot;

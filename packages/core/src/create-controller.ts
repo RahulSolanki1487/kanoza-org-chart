@@ -1,6 +1,8 @@
+import { domNodeFocus } from './a11y';
 import { OrgChartController } from './controller';
 import type { ControllerDependencies } from './controller';
 import { createLazyLoader } from './data';
+import { createChartExporter } from './export';
 import { createFlextreeLayoutEngine } from './layout';
 import { scheduleAfter } from './search';
 import { scheduleFrame } from './store';
@@ -18,6 +20,8 @@ export function createOrgChartController(
     createBinding: (element) => createD3ZoomBinding(element, overrides.viewport),
     createDataSource: (target) => createLazyLoader(target),
     searchDebounce: scheduleAfter(250),
+    exporter: createChartExporter(),
+    nodeFocus: domNodeFocus,
     ...overrides,
   });
 }

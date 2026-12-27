@@ -23,6 +23,10 @@ const classes = computed(() => [
   props.node.loadFailed && 'kanoza-card--failed',
 ]);
 
+function onKeyDown(event: KeyboardEvent): void {
+  if (props.controller.nodeKeyDown(props.node.id, event)) event.preventDefault();
+}
+
 const element = ref<HTMLDivElement>();
 let observer: ResizeObserver | undefined;
 
@@ -40,7 +44,21 @@ onBeforeUnmount(() => observer?.disconnect());
   <div ref="element" class="kanoza-node" :style="{ transform: `translate(${node.x}px, ${node.y}px)` }">
     <div :class="classes" :data-testid="`kanoza-node-${node.id}`">
       <span v-if="node.type === 'assistant'" class="kanoza-badge">Assistant</span>
-      <button type="button" class="kanoza-card-main" @click="controller.nodeClick(node.id)">
+      <button
+        type="button"
+        class="kanoza-card-main"
+        role="treeitem"
+        :data-node-id="node.id"
+        :tabindex="node.tabbable ? 0 : -1"
+        :aria-level="node.level"
+        :aria-posinset="node.posInSet"
+        :aria-setsize="node.setSize"
+        :aria-expanded="node.expandable ? node.expanded : undefined"
+        :aria-selected="node.selected"
+        @click="controller.nodeClick(node.id)"
+        @focus="controller.nodeFocus(node.id)"
+        @keydown="onKeyDown"
+      >
         <Avatar :photo="node.photo" :initials="node.initials" />
         <span class="kanoza-card-text">
           <span class="kanoza-name">{{ node.name }}</span>
@@ -60,6 +78,7 @@ onBeforeUnmount(() => observer?.disconnect());
       v-if="node.expandable"
       type="button"
       class="kanoza-toggle"
+      tabindex="-1"
       :data-testid="`kanoza-toggle-${node.id}`"
       :aria-expanded="node.expanded"
       :aria-label="`${node.expanded ? 'Collapse' : 'Expand'} ${node.name}`"

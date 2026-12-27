@@ -37,7 +37,23 @@ export const NodeCard = memo(function NodeCard({ node, controller, details, rend
     <div ref={element} className="kanoza-node" style={{ transform: `translate(${node.x}px, ${node.y}px)` }}>
       <div className={classes.filter(Boolean).join(' ')} data-testid={`kanoza-node-${id}`}>
         {node.type === 'assistant' && <span className="kanoza-badge">Assistant</span>}
-        <button type="button" className="kanoza-card-main" onClick={() => controller.nodeClick(id)}>
+        <button
+          type="button"
+          className="kanoza-card-main"
+          role="treeitem"
+          data-node-id={id}
+          tabIndex={node.tabbable ? 0 : -1}
+          aria-level={node.level}
+          aria-posinset={node.posInSet}
+          aria-setsize={node.setSize}
+          aria-expanded={node.expandable ? node.expanded : undefined}
+          aria-selected={node.selected}
+          onClick={() => controller.nodeClick(id)}
+          onFocus={() => controller.nodeFocus(id)}
+          onKeyDown={(event) => {
+            if (controller.nodeKeyDown(id, event)) event.preventDefault();
+          }}
+        >
           <Avatar photo={node.photo} initials={node.initials} />
           <span className="kanoza-card-text">
             <span className="kanoza-name">{node.name}</span>
@@ -56,6 +72,7 @@ export const NodeCard = memo(function NodeCard({ node, controller, details, rend
         <button
           type="button"
           className="kanoza-toggle"
+          tabIndex={-1}
           data-testid={`kanoza-toggle-${id}`}
           aria-expanded={node.expanded}
           aria-label={`${node.expanded ? 'Collapse' : 'Expand'} ${node.name}`}

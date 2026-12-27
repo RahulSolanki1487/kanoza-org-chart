@@ -104,7 +104,13 @@ export const KanozaOrgChart = forwardRef<KanozaOrgChartHandle, KanozaOrgChartPro
         <div className="kanoza-body">
           <div className="kanoza-canvas">
             <div ref={viewport} className="kanoza-viewport" data-testid="kanoza-viewport">
-              <div className="kanoza-stage" data-testid="kanoza-stage" style={{ transform: toCssTransform(transform) }}>
+              <div
+                className="kanoza-stage"
+                data-testid="kanoza-stage"
+                role="tree"
+                aria-label="Organisation chart"
+                style={{ transform: toCssTransform(transform) }}
+              >
                 <svg className="kanoza-connectors" width="1" height="1" overflow="visible" aria-hidden="true">
                   {connectors.map(({ id, kind, path }) => (
                     <path

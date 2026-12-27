@@ -1,4 +1,5 @@
 import type { DetailBodyOptions } from '../details';
+import type { ExportFormat } from './ports';
 import type { DetailMode, OrgNode, OrgTree, Orientation } from '../types';
 import { buildTree } from '../tree';
 import { IDENTITY } from '../viewport';
@@ -38,6 +39,8 @@ export interface ChartState {
   /** Only ids that have loaded children. */
   readonly expandedIds: ReadonlySet<string>;
   readonly selectedId: string | null;
+  /** The card that last had the focus; it may be hidden by now. */
+  readonly focusedId: string | null;
   readonly loads: ReadonlyMap<string, LoadStatus>;
   /** Search matches. */
   readonly matchIds: ReadonlySet<string>;
@@ -57,12 +60,14 @@ export interface ChartState {
   readonly nativeTemplate: boolean;
   readonly toolbar: boolean;
   readonly exportStatus: ExportStatus;
+  readonly exportFormat: ExportFormat;
 }
 
 export const createInitialState = (): ChartState => ({
   tree: buildTree([]).tree,
   expandedIds: new Set(),
   selectedId: null,
+  focusedId: null,
   loads: new Map(),
   matchIds: new Set(),
   search: { query: '', results: [], activeIndex: -1, open: false, busy: false, error: false },
@@ -77,6 +82,7 @@ export const createInitialState = (): ChartState => ({
   nativeTemplate: false,
   toolbar: true,
   exportStatus: 'idle',
+  exportFormat: 'png',
 });
 
 const loadedReports = (tree: OrgTree, id: string): number =>

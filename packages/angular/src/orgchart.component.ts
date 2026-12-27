@@ -56,7 +56,13 @@ import { ToolbarComponent } from './toolbar.component';
     <div class="kanoza-body">
       <div class="kanoza-canvas">
         <div #viewport class="kanoza-viewport" data-testid="kanoza-viewport">
-          <div class="kanoza-stage" data-testid="kanoza-stage" [style.transform]="toCssTransform(view.transform)">
+          <div
+            class="kanoza-stage"
+            data-testid="kanoza-stage"
+            role="tree"
+            aria-label="Organisation chart"
+            [style.transform]="toCssTransform(view.transform)"
+          >
             <svg class="kanoza-connectors" width="1" height="1" overflow="visible" aria-hidden="true">
               @for (connector of view.connectors; track connector.id) {
                 <svg:path

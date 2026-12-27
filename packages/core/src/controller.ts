@@ -1,4 +1,7 @@
+import { treeKey } from './a11y';
+import type { KeyPress, NodeFocus } from './a11y';
 import type { DetailBodyOptions } from './details';
+import { EXPORT_FORMATS } from './export/formats';
 import type { LayoutEngine } from './layout';
 import { SearchSession, mergePath } from './search';
 import {
@@ -44,6 +47,8 @@ export interface ControllerDependencies {
   readonly createDataSource?: DataSourceFactory;
   /** Without one, `exportAs` rejects. */
   readonly exporter?: ChartExporter;
+  /** Without one, the controller never moves the keyboard focus. */
+  readonly nodeFocus?: NodeFocus;
 }
 
 /** `current` while the options that shape the details are the same, also in a new array. */
@@ -75,6 +80,7 @@ export class OrgChartController {
   private readonly dataSource: DataSource | undefined;
   private readonly search: SearchSession;
   private readonly exporter: ChartExporter | undefined;
+  private readonly nodeFocusPort: NodeFocus | undefined;
 
   private readonly searchKeys: ReadonlyMap<string, () => boolean> = new Map([
     ['ArrowDown', () => (this.moveActive(1), true)],
@@ -102,6 +108,7 @@ export class OrgChartController {
   constructor(options: OrgChartOptions, dependencies: ControllerDependencies) {
     this.toSnapshot = createSnapshotSelector(dependencies.layoutEngine);
     this.exporter = dependencies.exporter;
+    this.nodeFocusPort = dependencies.nodeFocus;
     this.sizeBatch = new SizeBatch(dependencies.scheduler, (reports) => this.applySizes(reports));
     this.view = new ViewportSession(dependencies.createBinding, dependencies.viewport ?? {}, (transform) => {
       if (!isShallowEqual(transform, this.store.getState().transform)) this.store.update({ transform });
@@ -265,9 +272,16 @@ export class OrgChartController {
     this.revealSelected();
   }
 
-  /** Closes the details view and clears the selection. */
+  /** Closes the details view and clears the selection. The focus goes back to the card. */
   closeDetails(): void {
+    const { selectedId } = this.store.getState();
     this.select(null);
+    if (selectedId === null) return;
+    // The card can be hidden in a collapsed branch; its nearest visible manager is next best.
+    const ids = [selectedId, ...ancestorsOf(this.store.getState().tree, selectedId)];
+    const visible = new Set(this.getSnapshot().nodes.map(({ id }) => id));
+    const id = ids.find((candidate) => visible.has(candidate));
+    if (id !== undefined) this.focusCard(id);
   }
 
   /** Says whether the wrapper has a native detail template, which `enableCustomDetails` lets win. */
@@ -285,6 +299,32 @@ export class OrgChartController {
     return true;
   }
 
+  /**
+   * A key pressed on a card: the arrows, Home and End move the focus, expand and collapse. When it
+   * returns `true`, stop the key's default action.
+   */
+  nodeKeyDown(id: string, press: KeyPress): boolean {
+    const { nodes, orientation } = this.getSnapshot();
+    const { used, action } = treeKey(press, nodes, id, orientation);
+    if (action?.type === 'toggle') {
+      this.toggle(action.id);
+      this.showNode(action.id);
+    } else if (action) {
+      this.focusCard(action.id);
+      this.showNode(action.id);
+    }
+    return used;
+  }
+
+  /** A card got the focus. It becomes the tab stop, and is panned into view if the keyboard brought it. */
+  nodeFocus(id: string): void {
+    if (!this.store.getState().tree.nodes.has(id)) return;
+    this.store.update({ focusedId: id });
+    const { element } = this.view;
+    // A click must not move the chart under the pointer.
+    if (element && this.nodeFocusPort?.isFromKeyboard(element, id)) this.showNode(id);
+  }
+
   /** A key pressed in the search box. When it returns `true`, stop the key's default action and propagation. */
   searchKeyDown(key: string): boolean {
     return this.searchKeys.get(key)?.() ?? false;
@@ -297,6 +337,8 @@ export class OrgChartController {
     // Inline details may resize the card now, and the chart should not move under the pointer.
     this.view.release();
     this.select(id);
+    // Not every browser focuses a clicked button, and Escape has to reach the chart.
+    this.focusCard(id);
     this.events.emit('nodeClick', { id, person });
   }
 
@@ -305,6 +347,7 @@ export class OrgChartController {
     const { tree } = this.store.getState();
     if (!tree.nodes.has(id)) return;
     this.setExpanded(ancestorsOf(tree, id), true);
+    this.store.update({ focusedId: id });
     this.view.hold((viewport) => {
       const node = this.getSnapshot().nodes.find((candidate) => candidate.id === id);
       if (node) viewport.focus(node);
@@ -334,8 +377,14 @@ export class OrgChartController {
     this.setOrientation(this.store.getState().orientation === 'vertical' ? 'horizontal' : 'vertical');
   }
 
+  /** The format that `requestExport` saves, from the value of the export control. Others are ignored. */
+  setExportFormat(value: string): void {
+    const format = EXPORT_FORMATS.find((candidate) => candidate.value === value);
+    if (format) this.store.update({ exportFormat: format.value, exportStatus: this.keptExportStatus() });
+  }
+
   /** `exportAs` for a button: a failure shows as `ChartSnapshot.exportStatus` and is not thrown. */
-  requestExport(format: ExportFormat = 'png'): void {
+  requestExport(format: ExportFormat = this.store.getState().exportFormat): void {
     if (this.store.getState().exportStatus === 'busy') return;
     this.store.update({ exportStatus: 'busy' });
     void this.exportAs(format).then(
@@ -346,7 +395,7 @@ export class OrgChartController {
 
   async exportAs(format: ExportFormat): Promise<void> {
     if (!this.exporter) throw new Error('This chart was created without an exporter.');
-    await this.exporter({ format, snapshot: this.getSnapshot(), element: this.view.element });
+    await this.exporter({ format, getSnapshot: this.getSnapshot, element: this.view.element });
   }
 
   /**
@@ -365,15 +414,40 @@ export class OrgChartController {
     this.store.update({ loads: new Map(loads) });
   }
 
+  /** A new choice clears the message of a failed export. */
+  private keptExportStatus(): ChartState['exportStatus'] {
+    return this.store.getState().exportStatus === 'busy' ? 'busy' : 'idle';
+  }
+
   private revealSelected(): void {
-    const { selectedId, viewportSize, detailMode } = this.store.getState();
-    const details = this.detailsSize;
-    if (selectedId === null || !details || detailMode === 'inline') return;
+    const { selectedId, detailMode } = this.store.getState();
+    if (selectedId === null || !this.detailsSize || detailMode === 'inline') return;
     const card = this.getSnapshot().nodes.find(({ id }) => id === selectedId);
-    if (!card) return;
+    if (card) this.view.reveal(card, this.coveredHeight());
+  }
+
+  /** How much of the bottom of the chart the details hide. */
+  private coveredHeight(): number {
+    const { viewportSize } = this.store.getState();
+    const details = this.detailsSize;
+    if (!details) return 0;
     // A bottom sheet lies over the chart: as wide as it and lower. A side panel takes its own space.
     const isSheet = details.width >= viewportSize.width - 1 && details.height < viewportSize.height - 1;
-    this.view.reveal(card, isSheet ? details.height : 0);
+    return isSheet ? details.height : 0;
+  }
+
+  /** Pans to a card, and keeps it in view while cards are measured, until the user does something else. */
+  private showNode(id: string): void {
+    this.view.hold((viewport) => {
+      const card = this.getSnapshot().nodes.find((node) => node.id === id);
+      if (card) viewport.reveal(card, this.coveredHeight());
+    });
+  }
+
+  private focusCard(id: string): void {
+    this.store.update({ focusedId: id });
+    const { element } = this.view;
+    if (element) this.nodeFocusPort?.focus(element, id);
   }
 
   private replaceData({ data, fields, initialDepth }: OrgChartOptions): {

@@ -1,10 +1,32 @@
 {
   "name": "kanoza-orgchart-angular",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Interactive org chart component for Angular.",
+  "keywords": [
+    "org-chart",
+    "orgchart",
+    "organization-chart",
+    "hierarchy",
+    "tree",
+    "angular"
+  ],
   "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RahulSolanki1487/kanoza-org-chart.git",
+    "directory": "packages/angular"
+  },
+  "homepage": "https://github.com/RahulSolanki1487/kanoza-org-chart/tree/main/packages/angular#readme",
+  "bugs": {
+    "url": "https://github.com/RahulSolanki1487/kanoza-org-chart/issues"
+  },
+  "engines": {
+    "node": "^18.19.1 || ^20.11.1 || >=22.0.0"
+  },
   "sideEffects": false,
   "scripts": {
-    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -25,6 +47,7 @@
     "zone.js": "~0.15.0"
   },
   "publishConfig": {
+    "access": "public",
     "directory": "dist",
     "linkDirectory": true
   }

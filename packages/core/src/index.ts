@@ -2,8 +2,10 @@ export const CORE_PACKAGE = 'kanoza-orgchart-core';
 
 export type * from './types';
 export { createLazyLoader } from './data';
+export { createChartExporter, EXPORT_FORMATS, type ExporterParts } from './export';
 export type { LazyLoaderLimits } from './data';
 export { scheduleAfter } from './search';
+export { domNodeFocus, type KeyPress, type NodeFocus } from './a11y';
 export * from './details';
 export * from './tree';
 export * from './layout';

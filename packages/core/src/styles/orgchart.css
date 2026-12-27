@@ -17,6 +17,9 @@
   --kanoza-border: var(--bs-border-color, #dee2e6);
   --kanoza-accent: var(--bs-primary, #0d6efd);
   --kanoza-on-accent: var(--bs-white, #fff);
+  --kanoza-link: var(--bs-link-color, #0a58ca);
+  /* The selected card's border and the focus ring. */
+  --kanoza-focus: var(--kanoza-accent);
   --kanoza-avatar-bg: var(--bs-primary-bg-subtle, #cfe2ff);
   --kanoza-avatar-text: #084298;
   --kanoza-connector: var(--bs-gray-500, #adb5bd);
@@ -49,6 +52,9 @@
   --kanoza-avatar-text: #9ec5fe;
   --kanoza-connector: var(--bs-gray-600, #6c757d);
   --kanoza-label: #adb5bd;
+  --kanoza-link: var(--bs-link-color, #6ea8fe);
+  --kanoza-focus: #6ea8fe;
+  --kanoza-error: var(--bs-danger-text-emphasis, #ea868f);
   --kanoza-row-border: var(--bs-secondary-bg, #343a40);
   --kanoza-dotted: #a98eda;
   --kanoza-match-bg: var(--bs-warning-bg-subtle, #332701);
@@ -67,6 +73,8 @@
   height: 100%;
   min-height: 320px;
   overflow: hidden;
+  /* Unlike `hidden`, focusing a card outside the area cannot scroll it; the chart pans instead. */
+  overflow: clip;
   background: var(--kanoza-canvas);
   color: var(--kanoza-text);
   font-family: var(--kanoza-font);
@@ -81,8 +89,14 @@
 }
 
 .kanoza-orgchart :focus-visible {
-  outline: 2px solid var(--kanoza-accent);
+  outline: 2px solid var(--kanoza-focus);
   outline-offset: 2px;
+}
+
+/* Thicker and further out than the selected card's border, so that the two can be told apart. */
+.kanoza-orgchart .kanoza-card-main:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
 }
 
 .kanoza-body {
@@ -97,6 +111,7 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  overflow: clip;
   cursor: grab;
   touch-action: none;
 }
@@ -294,8 +309,8 @@
 
 /* box-shadow keeps the 2px accent without changing the measured size. */
 .kanoza-card--selected {
-  border-color: var(--kanoza-accent);
-  box-shadow: 0 0 0 1px var(--kanoza-accent), var(--kanoza-shadow);
+  border-color: var(--kanoza-focus);
+  box-shadow: 0 0 0 1px var(--kanoza-focus), var(--kanoza-shadow);
 }
 
 .kanoza-card--loading .kanoza-card-main {
@@ -371,6 +386,11 @@
   font-size: 1rem; /* stops iOS zooming on focus */
 }
 
+.kanoza-search-input::placeholder {
+  color: var(--kanoza-muted);
+  opacity: 1;
+}
+
 .kanoza-search-popup {
   position: absolute;
   z-index: 30;
@@ -436,6 +456,17 @@
 .kanoza-button--active:hover,
 .kanoza-button--primary:hover {
   background: var(--kanoza-accent);
+}
+
+.kanoza-select {
+  min-height: var(--kanoza-touch);
+  padding: 0 8px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
 }
 
 .kanoza-button:disabled {
@@ -578,7 +609,11 @@
   min-height: var(--kanoza-touch);
   /* A 44px target that does not make the row taller. */
   margin-block: -12px;
-  color: var(--kanoza-accent);
+}
+
+/* Links in the field list and in custom templates. */
+.kanoza-details-body a {
+  color: var(--kanoza-link);
 }
 
 .kanoza-details-inline {

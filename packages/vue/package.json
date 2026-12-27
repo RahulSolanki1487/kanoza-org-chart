@@ -1,7 +1,29 @@
 {
   "name": "kanoza-orgchart-vue",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Interactive org chart component for Vue 3.",
+  "keywords": [
+    "org-chart",
+    "orgchart",
+    "organization-chart",
+    "hierarchy",
+    "tree",
+    "vue",
+    "vue3"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RahulSolanki1487/kanoza-org-chart.git",
+    "directory": "packages/vue"
+  },
+  "homepage": "https://github.com/RahulSolanki1487/kanoza-org-chart/tree/main/packages/vue#readme",
+  "bugs": {
+    "url": "https://github.com/RahulSolanki1487/kanoza-org-chart/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "sideEffects": false,
   "files": [
@@ -15,7 +37,7 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "vite build && vue-tsc -p tsconfig.build.json",
+    "build": "vite build && vue-tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "vue-tsc -p tsconfig.json"
   },
   "dependencies": {
@@ -28,5 +50,8 @@
     "@vitejs/plugin-vue": "^6.0.0",
     "vue": "^3.5.0",
     "vue-tsc": "^3.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

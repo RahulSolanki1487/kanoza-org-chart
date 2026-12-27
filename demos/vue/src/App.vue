@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watchEffect } from 'vue';
 import { SCENARIO_CHOICES, parseScenario } from '../../shared';
 import type { ScenarioKey } from '../../shared';
 import Chart from './Chart.vue';
 
-const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar'];
+const CONTROLS: readonly ScenarioKey[] = ['mode', 'detail', 'custom', 'template', 'compact', 'toolbar', 'theme'];
 
 const query = ref(window.location.search);
 const scenario = computed(() => parseScenario(query.value));
 const lastEvent = ref('');
+watchEffect(() => {
+  document.documentElement.dataset.bsTheme = scenario.value.theme;
+});
 
 function change(key: ScenarioKey, event: Event): void {
   const params = new URLSearchParams(query.value);

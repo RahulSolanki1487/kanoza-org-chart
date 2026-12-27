@@ -118,6 +118,8 @@ defineExpose<KanozaOrgChartHandle>({
           <div
             class="kanoza-stage"
             data-testid="kanoza-stage"
+            role="tree"
+            aria-label="Organisation chart"
             :style="{ transform: toCssTransform(snapshot.transform) }"
           >
             <svg class="kanoza-connectors" width="1" height="1" overflow="visible" aria-hidden="true">

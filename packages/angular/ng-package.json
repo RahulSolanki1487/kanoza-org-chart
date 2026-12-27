@@ -7,5 +7,9 @@
   "allowedNonPeerDependencies": [
     "kanoza-orgchart-core",
     "tslib"
+  ],
+  "assets": [
+    "LICENSE",
+    "README.md"
   ]
 }

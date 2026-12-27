@@ -17,5 +17,8 @@ export default defineConfig({
   plugins: [themeCss],
   build: {
     lib: { entry: 'src/index.ts', formats: ['es'], fileName: 'index' },
+    // Dependencies stay imports, so that apps share and deduplicate them. The export libraries are
+    // imported dynamically, on the first export only.
+    rollupOptions: { external: [/^d3-/, 'html-to-image', 'jspdf'] },
   },
 });

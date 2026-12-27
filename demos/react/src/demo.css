@@ -3,6 +3,19 @@ body {
   font-family: system-ui, sans-serif;
 }
 
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-bs-theme='dark'] body {
+  background: #212529;
+  color: #dee2e6;
+}
+
+[data-bs-theme='dark'] .demo-controls {
+  border-color: #495057;
+}
+
 .demo {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,27 @@
 {
   "name": "kanoza-orgchart-core",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Framework-free core of the Kanoza interactive org chart: tree, layout, store, viewport, search, export and theme.",
+  "keywords": [
+    "org-chart",
+    "orgchart",
+    "organization-chart",
+    "hierarchy",
+    "tree"
+  ],
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RahulSolanki1487/kanoza-org-chart.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/RahulSolanki1487/kanoza-org-chart/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/RahulSolanki1487/kanoza-org-chart/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "sideEffects": [
     "**/*.css"
@@ -18,16 +38,29 @@
   },
   "types": "./dist/index.d.ts",
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
     "d3-flextree": "^2.1.2",
     "d3-selection": "^3.0.1",
-    "d3-zoom": "^3.0.1"
+    "d3-zoom": "^3.0.1",
+    "html-to-image": "1.11.13",
+    "jspdf": "^4.2.1"
   },
   "devDependencies": {
     "@types/d3-selection": "^3.0.14",
     "@types/d3-zoom": "^3.0.9"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "bootstrap": ">=5.3"
+  },
+  "peerDependenciesMeta": {
+    "bootstrap": {
+      "optional": true
+    }
   }
 }

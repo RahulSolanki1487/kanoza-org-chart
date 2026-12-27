@@ -1,3 +1,4 @@
+import { EXPORT_FORMATS } from 'kanoza-orgchart-core';
 import type { ChartSnapshot, OrgChartController } from 'kanoza-orgchart-core';
 import { SearchBox } from './SearchBox';
 
@@ -25,6 +26,19 @@ export function Toolbar({ snapshot, controller }: ToolbarProps) {
       <button type="button" className="kanoza-button" data-testid="kanoza-fit" onClick={() => controller.fit()}>
         Fit
       </button>
+      <select
+        className="kanoza-select"
+        data-testid="kanoza-export-format"
+        aria-label="Export format"
+        value={snapshot.exportFormat}
+        onChange={(event) => controller.setExportFormat(event.target.value)}
+      >
+        {EXPORT_FORMATS.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
+          </option>
+        ))}
+      </select>
       <button
         type="button"
         className="kanoza-button kanoza-button--primary"

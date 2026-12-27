@@ -28,7 +28,21 @@ import type { OrgDetailContext } from './org-detail.directive';
       @if (node.type === 'assistant') {
         <span class="kanoza-badge">Assistant</span>
       }
-      <button type="button" class="kanoza-card-main" (click)="controller.nodeClick(node.id)">
+      <button
+        type="button"
+        class="kanoza-card-main"
+        role="treeitem"
+        [attr.data-node-id]="node.id"
+        [attr.tabindex]="node.tabbable ? 0 : -1"
+        [attr.aria-level]="node.level"
+        [attr.aria-posinset]="node.posInSet"
+        [attr.aria-setsize]="node.setSize"
+        [attr.aria-expanded]="node.expandable ? node.expanded : null"
+        [attr.aria-selected]="node.selected"
+        (click)="controller.nodeClick(node.id)"
+        (focus)="controller.nodeFocus(node.id)"
+        (keydown)="onKeyDown($event)"
+      >
         <span kanozaAvatar [photo]="node.photo" [initials]="node.initials"></span>
         <span class="kanoza-card-text">
           <span class="kanoza-name">{{ node.name }}</span>
@@ -49,6 +63,7 @@ import type { OrgDetailContext } from './org-detail.directive';
       <button
         type="button"
         class="kanoza-toggle"
+        tabindex="-1"
         [attr.data-testid]="'kanoza-toggle-' + node.id"
         [attr.aria-expanded]="node.expanded"
         [attr.aria-label]="(node.expanded ? 'Collapse ' : 'Expand ') + node.name"
@@ -85,6 +100,10 @@ export class NodeCardComponent {
       observer.observe(card, { box: 'border-box' });
       destroyRef.onDestroy(() => observer.disconnect());
     });
+  }
+
+  protected onKeyDown(event: KeyboardEvent): void {
+    if (this.controller.nodeKeyDown(this.node.id, event)) event.preventDefault();
   }
 
   get classes(): string {

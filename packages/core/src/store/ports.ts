@@ -49,7 +49,8 @@ export type ExportFormat = 'png' | 'pdf';
 
 export interface ExportRequest {
   readonly format: ExportFormat;
-  readonly snapshot: ChartSnapshot;
+  /** The current view, which may change while the export waits for it to be drawn. */
+  readonly getSnapshot: () => ChartSnapshot;
   /** The attached viewport element. */
   readonly element: HTMLElement | null;
 }
