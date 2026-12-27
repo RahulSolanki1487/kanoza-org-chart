@@ -2,22 +2,12 @@
 
 Interactive org chart component for Vue 3.
 
-**Not yet on npm.** `npm install kanoza-orgchart-vue kanoza-orgchart-core` will not work until the first release.
-To try it now, pack it from a clone of the [repository](https://github.com/RahulSolanki1487/kanoza-org-chart) (the destination is any folder outside the clone):
+![Org chart with the details panel open](https://raw.githubusercontent.com/RahulSolanki1487/kanoza-org-chart/main/docs/images/chart-panel.png)
+
+## Install
 
 ```
-git clone https://github.com/RahulSolanki1487/kanoza-org-chart.git
-cd kanoza-org-chart
-corepack pnpm install
-corepack pnpm run build
-corepack pnpm -C packages/core pack --pack-destination ../../../kanoza-tarballs
-corepack pnpm -C packages/vue pack --pack-destination ../../../kanoza-tarballs
-```
-
-Then install both files in one command in your app:
-
-```
-npm install ../kanoza-tarballs/kanoza-orgchart-core-0.1.0.tgz ../kanoza-tarballs/kanoza-orgchart-vue-0.1.0.tgz
+npm install kanoza-orgchart-vue kanoza-orgchart-core
 ```
 
 Peer dependency: `vue` 3.5.

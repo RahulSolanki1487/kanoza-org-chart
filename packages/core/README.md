@@ -4,7 +4,11 @@ Framework-free core of the Kanoza interactive org chart: tree, layout, store, vi
 
 Most apps want a wrapper instead: `kanoza-orgchart-react`, `kanoza-orgchart-vue` or `kanoza-orgchart-angular`.
 
-**Not yet on npm.** See the [project README](https://github.com/RahulSolanki1487/kanoza-org-chart#install) for installing from a clone.
+## Install
+
+```
+npm install kanoza-orgchart-core
+```
 
 ## Stylesheet
 

@@ -13,7 +13,8 @@
     "test": "vitest run",
     "build": "corepack pnpm -r run build",
     "ci": "node scripts/ci.mjs",
-    "sample:angular": "corepack pnpm --filter kanoza-orgchart-core --filter kanoza-orgchart-angular run build && corepack pnpm --filter kanoza-sample-angular run start"
+    "sample:angular": "corepack pnpm --filter kanoza-orgchart-core --filter kanoza-orgchart-angular run build && corepack pnpm --filter kanoza-sample-angular run start",
+    "release:check": "node scripts/release.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",

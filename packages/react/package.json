@@ -37,7 +37,8 @@
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "vite build && tsc -p tsconfig.build.json && node ../../scripts/fix-dts-extensions.mjs dist",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "prepublishOnly": "node ../../scripts/require-pnpm.mjs"
   },
   "dependencies": {
     "kanoza-orgchart-core": "workspace:^"
