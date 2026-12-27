@@ -59,7 +59,7 @@ onBeforeUnmount(() => observer?.disconnect());
         @focus="controller.nodeFocus(node.id)"
         @keydown="onKeyDown"
       >
-        <Avatar :photo="node.photo" :initials="node.initials" />
+        <Avatar :photo="node.photo" :initials="node.initials" @photo-error="controller.reportPhotoError($event)" />
         <span class="kanoza-card-text">
           <span class="kanoza-name">{{ node.name }}</span>
           <span class="kanoza-title">{{ node.title }}</span>

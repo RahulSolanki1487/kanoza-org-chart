@@ -169,6 +169,13 @@ export class OrgChartController {
     this.sizeBatch.report(id, { width, height });
   }
 
+  /** A photo could not be loaded: its initials are shown until new data is given. */
+  reportPhotoError(url: string): void {
+    const { failedPhotos } = this.store.getState();
+    if (url === '' || failedPhotos.has(url)) return;
+    this.store.update({ failedPhotos: new Set(failedPhotos).add(url) });
+  }
+
   /**
    * Changes the given options; `undefined` restores a default. Safe to call on every render: `data`
    * is compared by reference and `fields` by value. Known nodes stay expanded and selected.
@@ -465,6 +472,7 @@ export class OrgChartController {
       sizes: new Map([...sizes].filter(([id]) => tree.nodes.has(id))),
       loads: new Map(),
       matchIds: new Set(),
+      failedPhotos: new Set(),
     };
     return { state, errors };
   }

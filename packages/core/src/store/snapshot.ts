@@ -119,6 +119,8 @@ function tabStopOf({ tree, focusedId }: ChartState, positions: readonly Position
   return wanted.find((id) => visible.has(id)) ?? positions[0]?.id;
 }
 
+const photoOf = ({ failedPhotos }: ChartState, { photo }: OrgNode): string => (failedPhotos.has(photo) ? '' : photo);
+
 function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): NodeView[] {
   const { tree } = state;
   const levels = new Map<string | null, number>([[null, 0]]);
@@ -141,7 +143,7 @@ function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): N
       name: person.name,
       title: person.title,
       department: person.department,
-      photo: person.photo,
+      photo: photoOf(state, person),
       initials: initialsOf(person),
       type: person.type,
       teamCount: teamCountOf(tree, person),
@@ -162,7 +164,8 @@ function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): N
 
 type DetailContent = Omit<DetailsView, 'mode' | 'position'>;
 
-function toDetailContent({ tree, selectedId, detailOptions, nativeTemplate }: ChartState): DetailContent | null {
+function toDetailContent(state: ChartState): DetailContent | null {
+  const { tree, selectedId, detailOptions, nativeTemplate } = state;
   const person = selectedId === null ? undefined : tree.nodes.get(selectedId);
   if (!person) return null;
   return {
@@ -171,7 +174,7 @@ function toDetailContent({ tree, selectedId, detailOptions, nativeTemplate }: Ch
     heading: person.name || person.id,
     subtitle: [person.title, person.department].filter(Boolean).join(' · '),
     initials: initialsOf(person),
-    photo: person.photo,
+    photo: photoOf(state, person),
     body: resolveDetailBody({ person, tree }, detailOptions, nativeTemplate),
   };
 }
@@ -205,8 +208,8 @@ function reuseItems<T extends { readonly id: string }>(previous: readonly T[] = 
 }
 
 const LAYOUT_KEYS = ['tree', 'expandedIds', 'sizes', 'orientation', 'compact'] as const satisfies (keyof ChartState)[];
-const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'focusedId', 'loads', 'matchIds'] as const;
-const DETAIL_KEYS = ['tree', 'selectedId', 'detailOptions', 'nativeTemplate'] as const satisfies (keyof ChartState)[];
+const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'focusedId', 'loads', 'matchIds', 'failedPhotos'] as const;
+const DETAIL_KEYS = ['tree', 'selectedId', 'detailOptions', 'nativeTemplate', 'failedPhotos'] as const satisfies (keyof ChartState)[];
 
 /** Turns states into snapshots, and runs the layout only when something it depends on changed. */
 export function createSnapshotSelector(engine: LayoutEngine): (state: ChartState) => ChartSnapshot {

@@ -43,7 +43,8 @@ controller.destroy();
 ```
 
 A renderer draws `getSnapshot()` after each change, calls `attach(element)` in the browser for pan and zoom, and reports
-each card's size with `reportSize(id, width, height)`. See the React wrapper for a complete example.
+each card's size with `reportSize(id, width, height)` and each photo that fails to load with `reportPhotoError(url)`,
+after which the snapshot shows initials for it until new data is given. See the React wrapper for a complete example.
 
 Full reference (fields, options, events, theming, security, limits): [project README](https://github.com/RahulSolanki1487/kanoza-org-chart#readme).
 

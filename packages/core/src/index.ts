@@ -12,7 +12,7 @@ export * from './layout';
 export * from './viewport';
 export { createOrgChartController } from './create-controller';
 export type { ControllerDependencies, OrgChartController } from './controller';
-export { scheduleFrame } from './store';
+export { reportBrokenImage, scheduleFrame } from './store';
 export type {
   BindingFactory,
   ChartEvents,

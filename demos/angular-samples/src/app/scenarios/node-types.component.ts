@@ -21,7 +21,7 @@ const portrait = (background: string): string =>
     <sample-scenario-page
       heading="Node types"
       todo="Compare the cards and follow the dashed lines. Click the vacancy and the assistant."
-      expected="A photo on two cards, initials on the others; a dashed 'Open position' card; an 'Assistant' badge; dashed dotted-manager lines and a legend. 'Broken Photo' points at a missing image."
+      expected="A photo on two cards, initials on the others; a dashed 'Open position' card; an 'Assistant' badge; dashed dotted-manager lines and a legend. 'Broken Photo' points at a missing image and shows its initials."
     >
       <div class="chart">
         <kanoza-orgchart

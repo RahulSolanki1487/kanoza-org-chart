@@ -436,3 +436,33 @@ describe('details, keys and export', () => {
     expect(chart.searchKeyDown('a')).toBe(false);
   });
 });
+
+describe('broken photos', () => {
+  const url = 'https://photos.invalid/a.png';
+  const data = [{ id: 'a', name: 'Ada Byron', photo: url }];
+
+  it('gives initials on the node and in the details, until new data arrives', () => {
+    const { chart, node } = setup({ data, fields: {} });
+    chart.select('a');
+    expect(node('a')?.photo).toBe(url);
+    chart.reportPhotoError(url);
+    expect(node('a')).toMatchObject({ photo: '', initials: 'AB' });
+    expect(chart.getSnapshot().details).toMatchObject({ photo: '', initials: 'AB' });
+    chart.setData([...data]);
+    expect(node('a')?.photo).toBe(url);
+    expect(chart.getSnapshot().details?.photo).toBe(url);
+  });
+
+  it('changes nothing when a report is repeated or empty', () => {
+    const { chart } = setup({ data, fields: {} });
+    const listener = vi.fn();
+    chart.subscribe(listener);
+    chart.reportPhotoError('');
+    expect(listener).not.toHaveBeenCalled();
+    chart.reportPhotoError(url);
+    const after = chart.getSnapshot();
+    chart.reportPhotoError(url);
+    expect(chart.getSnapshot()).toBe(after);
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});

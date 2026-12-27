@@ -1,11 +1,35 @@
+import { reportBrokenImage } from 'kanoza-orgchart-core';
 import type { DetailBody, DetailsView, OrgChartController, OrgNode } from 'kanoza-orgchart-core';
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 
-export function Avatar({ photo, initials }: { readonly photo: string; readonly initials: string }) {
+interface AvatarProps {
+  readonly photo: string;
+  readonly initials: string;
+  readonly controller: OrgChartController;
+}
+
+export function Avatar({ photo, initials, controller }: AvatarProps) {
+  const image = useRef<HTMLImageElement>(null);
+
+  // A server-rendered image can fail before React listens.
+  useLayoutEffect(() => {
+    if (image.current) reportBrokenImage(image.current, () => controller.reportPhotoError(photo));
+  }, [controller, photo]);
+
   return (
     <span className="kanoza-avatar" aria-hidden="true">
-      {photo ? <img className="kanoza-avatar-image" src={photo} alt="" /> : initials}
+      {photo ? (
+        <img
+          ref={image}
+          className="kanoza-avatar-image"
+          src={photo}
+          alt=""
+          onError={() => controller.reportPhotoError(photo)}
+        />
+      ) : (
+        initials
+      )}
     </span>
   );
 }
@@ -55,7 +79,7 @@ function Content({ details, controller, renderDetail }: DetailsProps) {
   return (
     <>
       <div className="kanoza-details-header">
-        {!isInline && <Avatar photo={details.photo} initials={details.initials} />}
+        {!isInline && <Avatar photo={details.photo} initials={details.initials} controller={controller} />}
         <div className="kanoza-details-heading">
           {!isInline && (
             <>
