@@ -13,6 +13,24 @@ keyboard navigation, dark theme and PNG/PDF export.
 | [`kanoza-orgchart-angular`](packages/angular/README.md) | Angular 19 or later (built and tested with 19) |
 | [`kanoza-orgchart-core`](packages/core/README.md) | The logic and theme; used by the wrappers |
 
+## About
+
+Give the chart flat rows, each with an id and a manager's id, and it draws the organisation. All behaviour lives in one
+TypeScript core, so React, Vue and Angular act the same. The project is for internal directories, HR tools and admin
+screens that need a read-only org chart without a commercial licence.
+
+## Screenshots
+
+All names and contact details shown are fictitious.
+
+![Org chart with the details panel open for the selected person](docs/images/chart-panel.png)
+
+| Dark theme | Left-to-right layout |
+|---|---|
+| ![Org chart in the dark theme](docs/images/chart-dark.png) | ![Org chart laid out from left to right](docs/images/chart-horizontal.png) |
+
+<img src="docs/images/chart-phone.png" alt="Phone view with the details in a bottom sheet" width="300">
+
 ## Install
 
 ```
