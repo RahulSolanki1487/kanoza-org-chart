@@ -35,7 +35,12 @@ const CONTAINERS = { panel: 'kanoza-panel', popover: 'kanoza-popover', inline: '
   template: `
     <div class="kanoza-details-header">
       @if (details.mode !== 'inline') {
-        <span kanozaAvatar [photo]="details.photo" [initials]="details.initials"></span>
+        <span
+          kanozaAvatar
+          [photo]="details.photo"
+          [initials]="details.initials"
+          (photoError)="controller.reportPhotoError($event)"
+        ></span>
       }
       <div class="kanoza-details-heading">
         @if (details.mode !== 'inline') {

@@ -54,7 +54,7 @@ export const NodeCard = memo(function NodeCard({ node, controller, details, rend
             if (controller.nodeKeyDown(id, event)) event.preventDefault();
           }}
         >
-          <Avatar photo={node.photo} initials={node.initials} />
+          <Avatar photo={node.photo} initials={node.initials} controller={controller} />
           <span className="kanoza-card-text">
             <span className="kanoza-name">{node.name}</span>
             <span className="kanoza-title">{node.title}</span>

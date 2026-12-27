@@ -14,6 +14,7 @@
  * | fields      | standard, custom               | custom passes `detailFields`                          |
  * | errors      | 0, 1                           | adds a duplicate row, for `dataError`                 |
  * | theme       | light, dark                    | `data-bs-theme` on the page                           |
+ * | photos      | 0, 1                           | gives E3 a missing photo and E5 a working one         |
  * | fail        | ids, comma separated (lazy)    | the first load of these ids is rejected               |
  * | latency     | milliseconds, 400 (lazy)       | delay of the fake server                              |
  */
@@ -33,6 +34,7 @@ const CHOICES = {
   fields: ['standard', 'custom'],
   errors: ['0', '1'],
   theme: ['light', 'dark'],
+  photos: ['0', '1'],
 } as const;
 
 export type ScenarioKey = keyof typeof CHOICES;
@@ -70,6 +72,17 @@ export const demoDetailFields = [
   { key: 'email', label: 'Email', type: 'email' as const },
 ];
 
+const PHOTOS: ReadonlyMap<string, string> = new Map([
+  ['E3', 'https://photos.invalid/missing.png'],
+  [
+    'E5',
+    'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/></svg>',
+  ],
+]);
+
+const withPhotos = (rows: readonly DemoRow[]): DemoRow[] =>
+  rows.map((row) => ({ ...row, photo_url: PHOTOS.get(row.emp_id) ?? row.photo_url }));
+
 /** A loader whose first call for each of `ids` is rejected. */
 function failOnce<T>(load: (id: string) => Promise<T>, ids: readonly string[]): (id: string) => Promise<T> {
   const failing = new Set(ids);
@@ -87,10 +100,10 @@ export interface ScenarioData {
 }
 
 /** Call once per chart and keep the result: a new `data` array rebuilds the chart. */
-export function scenarioData({ mode, errors, fail, latency }: Scenario): ScenarioData {
+export function scenarioData({ mode, errors, photos, fail, latency }: Scenario): ScenarioData {
   const withErrors = (rows: readonly DemoRow[]) => (errors === '1' ? [...rows, rows[0]!] : rows);
   if (mode === 'large') return { data: withErrors(largeRows) };
-  if (mode === 'full') return { data: withErrors(sampleRows) };
+  if (mode === 'full') return { data: withErrors(photos === '1' ? withPhotos(sampleRows) : sampleRows) };
   const api = createLazyApi(undefined, latency);
   return { data: withErrors(lazyRows), loadChildren: failOnce(api.loadChildren, fail), searchNodes: api.searchNodes };
 }

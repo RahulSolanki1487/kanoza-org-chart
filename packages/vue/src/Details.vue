@@ -46,7 +46,12 @@ onBeforeUnmount(() => observer?.disconnect());
     :data-detail-mode="details.mode"
   >
     <div class="kanoza-details-header">
-      <Avatar v-if="!isInline" :photo="details.photo" :initials="details.initials" />
+      <Avatar
+        v-if="!isInline"
+        :photo="details.photo"
+        :initials="details.initials"
+        @photo-error="controller.reportPhotoError($event)"
+      />
       <div class="kanoza-details-heading">
         <template v-if="!isInline">
           <strong>{{ details.heading }}</strong>

@@ -10,6 +10,7 @@ export type {
   ExportRequest,
   SearchTarget,
 } from './ports';
+export { reportBrokenImage } from './photo';
 export { SizeBatch, mergeSizes, scheduleFrame } from './sizes';
 export type { Scheduler, Sizes } from './sizes';
 export { createSnapshotSelector, isShallowEqual } from './snapshot';

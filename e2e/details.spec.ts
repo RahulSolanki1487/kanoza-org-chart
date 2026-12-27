@@ -132,3 +132,16 @@ test.describe('at phone width', () => {
     });
   }
 });
+
+test('shows initials for a photo that cannot be loaded, on the card and in the panel', async ({ page }) => {
+  await page.route('https://photos.invalid/**', (route) => route.abort());
+  await open(page, 'photos=1');
+  const avatar = card(page, 'E3').locator('.kanoza-avatar');
+  await expect(avatar).toHaveText('MO');
+  await expect(avatar.locator('img')).toHaveCount(0);
+  await select(page, 'E3');
+  await expect(details(page).locator('.kanoza-avatar')).toHaveText('MO');
+  await expect(details(page).locator('img')).toHaveCount(0);
+  // A photo that does load stays.
+  await expect(card(page, 'E5').locator('img')).toHaveJSProperty('naturalWidth', 40);
+});

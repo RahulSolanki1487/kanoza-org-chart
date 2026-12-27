@@ -42,6 +42,8 @@ export interface ChartState {
   /** The card that last had the focus; it may be hidden by now. */
   readonly focusedId: string | null;
   readonly loads: ReadonlyMap<string, LoadStatus>;
+  /** Photo URLs that could not be loaded; initials are shown for them. */
+  readonly failedPhotos: ReadonlySet<string>;
   /** Search matches. */
   readonly matchIds: ReadonlySet<string>;
   readonly search: SearchView;
@@ -69,6 +71,7 @@ export const createInitialState = (): ChartState => ({
   selectedId: null,
   focusedId: null,
   loads: new Map(),
+  failedPhotos: new Set(),
   matchIds: new Set(),
   search: { query: '', results: [], activeIndex: -1, open: false, busy: false, error: false },
   sizes: new Map(),

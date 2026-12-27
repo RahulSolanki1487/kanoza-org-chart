@@ -43,7 +43,7 @@ import type { OrgDetailContext } from './org-detail.directive';
         (focus)="controller.nodeFocus(node.id)"
         (keydown)="onKeyDown($event)"
       >
-        <span kanozaAvatar [photo]="node.photo" [initials]="node.initials"></span>
+        <span kanozaAvatar [photo]="node.photo" [initials]="node.initials" (photoError)="controller.reportPhotoError($event)"></span>
         <span class="kanoza-card-text">
           <span class="kanoza-name">{{ node.name }}</span>
           <span class="kanoza-title">{{ node.title }}</span>
