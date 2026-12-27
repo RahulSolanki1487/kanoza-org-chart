@@ -4,8 +4,6 @@ An interactive org chart for React, Vue 3 and Angular 19+: one framework-free co
 option, event and method names. Lazy loading, search, three detail views, dotted-line managers, vacancies, assistants,
 keyboard navigation, dark theme and PNG/PDF export.
 
-> **Not yet on npm.** The packages have not been published. See [Install](#install) to use them from a clone.
-
 | Package | For |
 |---|---|
 | [`kanoza-orgchart-react`](packages/react/README.md) | React 18 or later |
@@ -33,6 +31,16 @@ All names and contact details shown are fictitious.
 
 ## Install
 
+Install the core and the wrapper for your framework (`react`, `vue` or `angular`):
+
+```
+npm install kanoza-orgchart-react kanoza-orgchart-core
+```
+
+### From a clone
+
+To try changes that are not released yet, pack them:
+
 ```
 git clone https://github.com/RahulSolanki1487/kanoza-org-chart.git
 cd kanoza-org-chart
@@ -42,7 +50,7 @@ corepack pnpm -C packages/core pack --pack-destination ../../../kanoza-tarballs
 corepack pnpm -C packages/react pack --pack-destination ../../../kanoza-tarballs
 ```
 
-Replace `react` with `vue` or `angular`. In your app, install the core and wrapper files in one command:
+Replace `react` with `vue` or `angular` if needed. In your app, install the core and wrapper files in one command:
 
 ```
 npm install ../kanoza-tarballs/kanoza-orgchart-core-0.1.0.tgz ../kanoza-tarballs/kanoza-orgchart-react-0.1.0.tgz
@@ -513,6 +521,8 @@ corepack pnpm run ci
 It runs a frozen install, lint, type check, unit tests, build, package checks (import without a DOM, tarball contents),
 installs Playwright's Chromium into `node_modules`, and runs the browser tests against all three demos. It stops at the
 first failure.
+
+See [RELEASING.md](RELEASING.md) to publish and [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Licence
 
