@@ -41,6 +41,18 @@ The first value is the default.
 | `fail` | ids, comma separated | Lazy mode: the first load of these ids fails |
 | `latency` | milliseconds (400) | Lazy mode: delay of the fake server |
 
+## Angular samples
+
+`angular-samples/` is a click-through test app with one small standalone component per scenario, written to be copied.
+Each page says what to do and what you should see, and logs the chart's events. From the repository root:
+
+```
+corepack pnpm install
+corepack pnpm run sample:angular
+```
+
+It builds the packages and serves the app on http://localhost:4400. It is not part of the browser tests below.
+
 ## Browser tests
 
 The specs in `e2e/` run against all three demos as part of `corepack pnpm run ci`.
