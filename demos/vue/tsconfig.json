@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vite/client"],
+    "paths": {
+      "kanoza-orgchart-core": ["../../packages/core/src/index.ts"],
+      "kanoza-orgchart-vue": ["../../packages/vue/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}

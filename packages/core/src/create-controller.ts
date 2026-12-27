@@ -1,6 +1,8 @@
 import { OrgChartController } from './controller';
 import type { ControllerDependencies } from './controller';
+import { createLazyLoader } from './data';
 import { createFlextreeLayoutEngine } from './layout';
+import { scheduleAfter } from './search';
 import { scheduleFrame } from './store';
 import type { OrgChartOptions } from './types';
 import { createD3ZoomBinding } from './viewport';
@@ -14,6 +16,8 @@ export function createOrgChartController(
     layoutEngine: createFlextreeLayoutEngine(),
     scheduler: scheduleFrame,
     createBinding: (element) => createD3ZoomBinding(element, overrides.viewport),
+    createDataSource: (target) => createLazyLoader(target),
+    searchDebounce: scheduleAfter(250),
     ...overrides,
   });
 }

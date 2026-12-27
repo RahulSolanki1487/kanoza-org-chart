@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "kanoza-orgchart-core": ["../../packages/core/src/index.ts"],
+      "kanoza-orgchart-angular": ["../../packages/angular/src/public-api.ts"]
+    }
+  }
+}

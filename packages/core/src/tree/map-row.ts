@@ -1,3 +1,4 @@
+import { toLocalDate } from './local-date';
 import type { FieldKey, FieldMap, NodeType, OrgNode } from '../types';
 
 const NODE_TYPES: ReadonlyMap<string, NodeType> = new Map([
@@ -10,7 +11,7 @@ const NODE_TYPES: ReadonlyMap<string, NodeType> = new Map([
 function toText(value: unknown): string {
   if (typeof value === 'string') return value.trim();
   if (typeof value === 'bigint' || (typeof value === 'number' && Number.isFinite(value))) return String(value);
-  if (value instanceof Date && Number.isFinite(value.getTime())) return value.toISOString();
+  if (value instanceof Date && Number.isFinite(value.getTime())) return toLocalDate(value);
   return '';
 }
 

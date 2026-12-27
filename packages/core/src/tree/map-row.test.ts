@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mapRow } from './map-row';
 
 describe('mapRow', () => {
@@ -46,7 +46,12 @@ describe('mapRow', () => {
   });
 
   it('turns dates into ISO text and ignores invalid ones', () => {
-    expect(mapRow({ id: 1, joiningDate: new Date(0) })?.joiningDate).toBe('1970-01-01T00:00:00.000Z');
+    // Local midnight is the previous day in UTC east of Greenwich, and the next one is not west of it.
+    for (const zone of ['Asia/Kolkata', 'America/New_York']) {
+      vi.stubEnv('TZ', zone);
+      expect(mapRow({ id: 1, joiningDate: new Date(2024, 0, 1) })?.joiningDate).toBe('2024-01-01');
+    }
+    vi.unstubAllEnvs();
     expect(mapRow({ id: 1, joiningDate: new Date('nope') })?.joiningDate).toBe('');
   });
 

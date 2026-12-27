@@ -90,7 +90,7 @@ describe('snapshot', () => {
   });
 
   it('does not change for actions without effect', () => {
-    const { chart } = setup();
+    const { chart } = setup({}, { createDataSource: undefined });
     const before = chart.getSnapshot();
     const listener = vi.fn();
     chart.subscribe(listener);
@@ -316,7 +316,7 @@ describe('viewport', () => {
 describe('extension points', () => {
   it('asks the data source for missing children and shows what it adds', () => {
     let target!: DataTarget;
-    const source = { loadChildren: vi.fn(), cancel: vi.fn() };
+    const source = { loadChildren: vi.fn(), loadAll: vi.fn(), stopLoadAll: vi.fn(), cancel: vi.fn() };
     const { chart, node, ids } = setup(
       { data: lazyRows, loadChildren: async () => [] },
       { createDataSource: (given) => ((target = given), source) },
@@ -326,16 +326,12 @@ describe('extension points', () => {
     expect(node('L3')).toMatchObject({ expandable: true, expanded: false, teamCount: 2 });
     chart.toggle('L3');
     expect(source.loadChildren).toHaveBeenCalledWith('L3');
-    target.setLoading('L3', true);
+    target.setLoadStatus('L3', 'loading');
     expect(node('L3')?.loading).toBe(true);
     expect(changes).not.toHaveBeenCalled();
 
-    target.addRows([{ emp_id: 'L5' }, { emp_id: 'L6' }], 'L3');
-    target.setLoading('L3', false);
-    target.expand(['L3']);
-    target.setMatches(['L5']);
+    target.addChildren('L3', [{ emp_id: 'L5' }, { emp_id: 'L6' }], true);
     expect(ids()).toContain('L6');
-    expect(node('L5')?.match).toBe(true);
     expect(node('L3')).toMatchObject({ loading: false, expanded: true });
     expect(changes).toHaveBeenCalledWith({ ids: ['L3'], expanded: true });
 
@@ -360,4 +356,65 @@ it('works with its standard parts without a DOM', async () => {
   await changed;
   expect(chart.getSnapshot().nodes.map(({ height }) => height)).toEqual([184, 84, 84]);
   chart.destroy();
+});
+
+describe('details, keys and export', () => {
+  it('opens on a node click and closes on Escape', () => {
+    const { chart } = setup();
+    expect(chart.getSnapshot().details).toBeNull();
+    chart.nodeClick('E3');
+    expect(chart.getSnapshot().details).toMatchObject({ mode: 'panel', id: 'E3', heading: 'Mira Okafor', position: null });
+    expect(chart.keyDown('Escape')).toBe(true);
+    expect(chart.getSnapshot().details).toBeNull();
+    expect(chart.keyDown('Escape')).toBe(false);
+  });
+
+  it('uses the native template only with custom details enabled', () => {
+    const { chart } = setup();
+    chart.setNativeTemplate(true);
+    chart.nodeClick('E3');
+    expect(chart.getSnapshot().details?.body.kind).toBe('fields');
+    chart.setOptions({ enableCustomDetails: true });
+    expect(chart.getSnapshot().details?.body.kind).toBe('native');
+  });
+
+  it('keeps the snapshot when equal detail fields arrive in a new array', () => {
+    const { chart } = setup({ detailFields: [{ key: 'email', label: 'Email' }] });
+    const before = chart.getSnapshot();
+    chart.setOptions({ detailFields: [{ key: 'email', label: 'Email' }] });
+    expect(chart.getSnapshot()).toBe(before);
+  });
+
+  it('places a popover beside the card, and hides it with the card', () => {
+    const { chart, node } = setup({ detailMode: 'popover' });
+    chart.attach(element());
+    chart.nodeClick('E3');
+    const { position } = chart.getSnapshot().details!;
+    const { x, k } = chart.getSnapshot().transform;
+    const card = node('E3')!;
+    expect(position!.left).toBeCloseTo(x + (card.x + card.width) * k + 12);
+    chart.toggle('E1');
+    expect(chart.getSnapshot().details).toBeNull();
+    expect(chart.getSnapshot().selected?.id).toBe('E3');
+  });
+
+  it('turns the chart and reports a failed export', async () => {
+    const { chart } = setup();
+    chart.toggleOrientation();
+    expect(chart.getSnapshot().orientation).toBe('horizontal');
+    chart.requestExport();
+    await vi.waitFor(() => expect(chart.getSnapshot().exportStatus).toBe('failed'));
+  });
+
+  it('handles the search keys', () => {
+    const { chart } = setup();
+    expect(chart.searchKeyDown('Escape')).toBe(false);
+    chart.setQuery('mira');
+    expect(chart.getSnapshot().searchStatus).toBe('busy');
+    expect(chart.searchKeyDown('Escape')).toBe(true);
+    expect(chart.getSnapshot().searchStatus).toBe('closed');
+    expect(chart.searchKeyDown('Escape')).toBe(true);
+    expect(chart.getSnapshot().search.query).toBe('');
+    expect(chart.searchKeyDown('a')).toBe(false);
+  });
 });

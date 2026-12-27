@@ -1,13 +1,18 @@
-import type { NodeView, OrgChartController } from 'kanoza-orgchart-core';
+import type { DetailsView, NodeView, OrgChartController, OrgNode } from 'kanoza-orgchart-core';
 import { memo, useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { Avatar, Details } from './Details';
 
 interface NodeCardProps {
   readonly node: NodeView;
   readonly controller: OrgChartController;
+  /** Set when this card shows its details inline. */
+  readonly details: DetailsView | null;
+  readonly renderDetail: ((person: OrgNode) => ReactNode) | undefined;
 }
 
 /** One card. It reports its layout size, and never takes a height from the snapshot. */
-export const NodeCard = memo(function NodeCard({ node, controller }: NodeCardProps) {
+export const NodeCard = memo(function NodeCard({ node, controller, details, renderDetail }: NodeCardProps) {
   const element = useRef<HTMLDivElement>(null);
   const { id } = node;
 
@@ -25,25 +30,28 @@ export const NodeCard = memo(function NodeCard({ node, controller }: NodeCardPro
     node.selected && 'kanoza-card--selected',
     node.match && 'kanoza-card--match',
     node.loading && 'kanoza-card--loading',
+    node.loadFailed && 'kanoza-card--failed',
   ];
 
   return (
     <div ref={element} className="kanoza-node" style={{ transform: `translate(${node.x}px, ${node.y}px)` }}>
-      <button
-        type="button"
-        className={classes.filter(Boolean).join(' ')}
-        data-testid={`kanoza-node-${id}`}
-        onClick={() => controller.nodeClick(id)}
-      >
-        <span className="kanoza-avatar" aria-hidden="true">
-          {node.photo ? <img className="kanoza-avatar-image" src={node.photo} alt="" /> : node.initials}
-        </span>
-        <span className="kanoza-card-text">
-          <span className="kanoza-name">{node.name}</span>
-          <span className="kanoza-title">{node.title}</span>
-          <span className="kanoza-department">{node.department}</span>
-        </span>
-      </button>
+      <div className={classes.filter(Boolean).join(' ')} data-testid={`kanoza-node-${id}`}>
+        {node.type === 'assistant' && <span className="kanoza-badge">Assistant</span>}
+        <button type="button" className="kanoza-card-main" onClick={() => controller.nodeClick(id)}>
+          <Avatar photo={node.photo} initials={node.initials} />
+          <span className="kanoza-card-text">
+            <span className="kanoza-name">{node.name}</span>
+            <span className="kanoza-title">{node.title}</span>
+            <span className="kanoza-department">{node.department}</span>
+          </span>
+        </button>
+        {node.loadFailed && (
+          <span className="kanoza-card-error" role="alert" data-testid={`kanoza-load-failed-${id}`}>
+            Could not load. Press + to retry.
+          </span>
+        )}
+        {details && <Details details={details} controller={controller} renderDetail={renderDetail} />}
+      </div>
       {node.expandable && (
         <button
           type="button"

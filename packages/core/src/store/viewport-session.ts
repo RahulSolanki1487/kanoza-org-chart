@@ -1,5 +1,5 @@
 import { Viewport } from '../viewport';
-import type { Transform, ViewportBinding, ViewportOptions } from '../viewport';
+import type { Rect, Size, Transform, ViewportBinding, ViewportOptions } from '../viewport';
 
 export type BindingFactory = (element: HTMLElement) => ViewportBinding;
 
@@ -14,11 +14,13 @@ export class ViewportSession {
   private attached: { readonly element: HTMLElement; readonly viewport: Viewport } | null = null;
   private held: HeldView | null = null;
   private applying = false;
+  private stopResize: (() => void) | undefined;
 
   constructor(
     private readonly createBinding: BindingFactory,
     private readonly options: ViewportOptions,
     private readonly onMove: (transform: Transform) => void,
+    private readonly onResize: (size: Size) => void,
   ) {}
 
   get element(): HTMLElement | null {
@@ -36,12 +38,19 @@ export class ViewportSession {
       this.onMove(next);
     });
     this.attached = { element, viewport };
+    this.stopResize = binding.onResize?.(() => {
+      this.onResize(binding.size());
+      this.refresh();
+    });
+    this.onResize(binding.size());
     // A new binding does not know the earlier position. This also covers a container that is still hidden.
     this.apply(() => binding.apply(transform));
     this.refresh();
   }
 
   detach(): void {
+    this.stopResize?.();
+    this.stopResize = undefined;
     this.attached?.viewport.destroy();
     this.attached = null;
   }
@@ -59,6 +68,11 @@ export class ViewportSession {
   refresh(): void {
     const { held, attached } = this;
     if (held && attached) this.apply(() => held(attached.viewport));
+  }
+
+  /** Pans to show `rect`. A move ends a held view. */
+  reveal(rect: Rect, covered: number): void {
+    this.attached?.viewport.reveal(rect, covered);
   }
 
   zoomIn(): void {

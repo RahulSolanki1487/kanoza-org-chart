@@ -24,6 +24,9 @@
   --kanoza-match-bg: var(--bs-warning-bg-subtle, #fff3cd);
   --kanoza-match-border: #997404;
   --kanoza-vacant-border: var(--bs-secondary, #6c757d);
+  --kanoza-error: var(--bs-danger, #dc3545);
+  --kanoza-label: #5c636a;
+  --kanoza-row-border: var(--bs-secondary-bg, #e9ecef);
   --kanoza-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
   --kanoza-radius: 12px;
   --kanoza-card-width: 200px;
@@ -45,6 +48,8 @@
   --kanoza-avatar-bg: var(--bs-primary-bg-subtle, #031633);
   --kanoza-avatar-text: #9ec5fe;
   --kanoza-connector: var(--bs-gray-600, #6c757d);
+  --kanoza-label: #adb5bd;
+  --kanoza-row-border: var(--bs-secondary-bg, #343a40);
   --kanoza-dotted: #a98eda;
   --kanoza-match-bg: var(--bs-warning-bg-subtle, #332701);
   --kanoza-match-border: #ffda6a;
@@ -139,21 +144,37 @@
 
 .kanoza-card {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 10px;
   width: var(--kanoza-card-width);
   min-height: var(--kanoza-card-height);
-  padding: 12px;
   border: 1px solid var(--kanoza-border);
   border-radius: var(--kanoza-radius);
   background: var(--kanoza-surface);
   box-shadow: var(--kanoza-shadow);
+}
+
+/* The clickable part of a card. */
+.kanoza-card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  /* The card's 1px borders are part of its height. */
+  min-height: calc(var(--kanoza-card-height) - 2px);
+  padding: 11px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
   cursor: pointer;
+}
+
+.kanoza-card-error {
+  display: block;
+  padding: 0 12px 16px;
+  color: var(--kanoza-error);
+  font-size: 0.75rem;
 }
 
 .kanoza-avatar {
@@ -251,10 +272,6 @@
 
 /* ---------- Node states ---------- */
 
-.kanoza-card--assistant {
-  border-inline-start: 4px solid var(--kanoza-accent);
-}
-
 .kanoza-card--vacant {
   border: 1.5px dashed var(--kanoza-vacant-border);
   box-shadow: none;
@@ -281,8 +298,12 @@
   box-shadow: 0 0 0 1px var(--kanoza-accent), var(--kanoza-shadow);
 }
 
-.kanoza-card--loading {
+.kanoza-card--loading .kanoza-card-main {
   cursor: progress;
+}
+
+.kanoza-card--failed {
+  border-color: var(--kanoza-error);
 }
 
 .kanoza-spinner {
@@ -302,6 +323,24 @@
 }
 
 /* ---------- Toolbar ---------- */
+
+.kanoza-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kanoza-toolbar-error {
+  color: var(--kanoza-error);
+  font-size: 0.75rem;
+}
+
+.kanoza-search-message {
+  padding: 8px 12px;
+  color: var(--kanoza-muted);
+}
 
 .kanoza-toolbar {
   display: flex;
@@ -332,20 +371,23 @@
   font-size: 1rem; /* stops iOS zooming on focus */
 }
 
-.kanoza-search-results {
+.kanoza-search-popup {
   position: absolute;
   z-index: 30;
   top: calc(100% + 4px);
   right: 0;
   left: 0;
   max-height: 280px;
-  margin: 0;
-  padding: 4px 0;
   overflow-y: auto;
   border: 1px solid var(--kanoza-border);
   border-radius: 8px;
   background: var(--kanoza-surface);
   box-shadow: var(--kanoza-shadow);
+}
+
+.kanoza-search-results {
+  margin: 0;
+  padding: 4px 0;
   list-style: none;
 }
 
@@ -384,13 +426,15 @@
   background: var(--kanoza-hover);
 }
 
-.kanoza-button--active {
+.kanoza-button--active,
+.kanoza-button--primary {
   border-color: var(--kanoza-accent);
   background: var(--kanoza-accent);
   color: var(--kanoza-on-accent);
 }
 
-.kanoza-button--active:hover {
+.kanoza-button--active:hover,
+.kanoza-button--primary:hover {
   background: var(--kanoza-accent);
 }
 
@@ -505,23 +549,49 @@
 }
 
 .kanoza-details-value {
-  margin: 0 0 10px;
+  min-width: 0;
+  margin: 0;
+  text-align: end;
+}
+
+.kanoza-details-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.kanoza-details-row + .kanoza-details-row {
+  border-top: 1px solid var(--kanoza-row-border);
+}
+
+.kanoza-details-row .kanoza-details-label {
+  flex: 0 0 auto;
+  color: var(--kanoza-label);
 }
 
 .kanoza-details-link {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   min-height: var(--kanoza-touch);
+  /* A 44px target that does not make the row taller. */
+  margin-block: -12px;
   color: var(--kanoza-accent);
 }
 
 .kanoza-details-inline {
-  flex: 0 0 100%;
-  margin-top: 10px;
-  padding-top: 10px;
+  padding: 4px 4px 12px;
   border-top: 1px solid var(--kanoza-border);
   overflow-wrap: anywhere;
   cursor: auto;
+}
+
+/* Only the close button: the card above already says who this is. */
+.kanoza-details-inline .kanoza-details-header {
+  padding: 0;
+  border: 0;
 }
 
 /* ---------- Narrow screens: bottom sheet ---------- */
@@ -546,7 +616,7 @@
     bottom: 0 !important;
     left: 0 !important;
     width: auto;
-    max-height: 70%;
+    max-height: 70% !important;
     overflow-y: auto;
     border: 0;
     border-top: 1px solid var(--kanoza-border);

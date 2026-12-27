@@ -6,11 +6,17 @@ import type {
   NodeClickEvent,
   OrgChartController,
   OrgChartOptions,
+  OrgNode,
 } from 'kanoza-orgchart-core';
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { ReactNode } from 'react';
+import { Details } from './Details';
 import { NodeCard } from './NodeCard';
+import { Toolbar } from './Toolbar';
 
 export interface KanozaOrgChartProps extends OrgChartOptions {
+  /** Your own details content. Used only with `enableCustomDetails`; it wins over `detailTemplate`. */
+  readonly renderDetail?: (person: OrgNode) => ReactNode;
   readonly onNodeClick?: (event: NodeClickEvent) => void;
   readonly onExpandChange?: (event: ExpandChangeEvent) => void;
   readonly onDataError?: (error: DataError) => void;
@@ -45,12 +51,15 @@ function toOptions(props: KanozaOrgChartProps): OrgChartOptions {
  */
 export const KanozaOrgChart = forwardRef<KanozaOrgChartHandle, KanozaOrgChartProps>(
   function KanozaOrgChart(props, ref) {
-    const [controller] = useState(() => createOrgChartController(toOptions(props)));
-    const { nodes, connectors, transform } = useSyncExternalStore(
-      controller.subscribe,
-      controller.getSnapshot,
-      controller.getSnapshot,
-    );
+    const [controller] = useState(() => {
+      const created = createOrgChartController(toOptions(props));
+      created.setNativeTemplate(props.renderDetail !== undefined);
+      return created;
+    });
+    const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
+    const { nodes, connectors, transform, details, legend } = snapshot;
+    const { renderDetail } = props;
+    const inlineId = details?.mode === 'inline' ? details.id : null;
     const viewport = useRef<HTMLDivElement>(null);
     const latest = useRef(props);
 
@@ -69,6 +78,7 @@ export const KanozaOrgChart = forwardRef<KanozaOrgChartHandle, KanozaOrgChartPro
 
     useLayoutEffect(() => {
       controller.setOptions(toOptions(props));
+      controller.setNativeTemplate(props.renderDetail !== undefined);
     });
 
     useImperativeHandle(
@@ -84,44 +94,79 @@ export const KanozaOrgChart = forwardRef<KanozaOrgChartHandle, KanozaOrgChartPro
     );
 
     return (
-      <div className="kanoza-orgchart">
+      <div
+        className="kanoza-orgchart"
+        onKeyDown={(event) => {
+          if (controller.keyDown(event.key)) event.preventDefault();
+        }}
+      >
+        {snapshot.toolbar && <Toolbar snapshot={snapshot} controller={controller} />}
         <div className="kanoza-body">
-          <div ref={viewport} className="kanoza-viewport" data-testid="kanoza-viewport">
-            <div className="kanoza-stage" data-testid="kanoza-stage" style={{ transform: toCssTransform(transform) }}>
-              <svg className="kanoza-connectors" width="1" height="1" overflow="visible" aria-hidden="true">
-                {connectors.map(({ id, kind, path }) => (
-                  <path
-                    key={id}
-                    className={kind === 'dashed' ? 'kanoza-connector kanoza-connector--dotted' : 'kanoza-connector'}
-                    d={path}
-                  />
-                ))}
-              </svg>
-              {nodes.map((node) => (
-                <NodeCard key={node.id} node={node} controller={controller} />
-              ))}
+          <div className="kanoza-canvas">
+            <div ref={viewport} className="kanoza-viewport" data-testid="kanoza-viewport">
+              <div className="kanoza-stage" data-testid="kanoza-stage" style={{ transform: toCssTransform(transform) }}>
+                <svg className="kanoza-connectors" width="1" height="1" overflow="visible" aria-hidden="true">
+                  {connectors.map(({ id, kind, path }) => (
+                    <path
+                      key={id}
+                      className={kind === 'dashed' ? 'kanoza-connector kanoza-connector--dotted' : 'kanoza-connector'}
+                      d={path}
+                    />
+                  ))}
+                </svg>
+                {nodes.map((node) => {
+                  const isInline = node.id === inlineId;
+                  return (
+                    <NodeCard
+                      key={node.id}
+                      node={node}
+                      controller={controller}
+                      details={isInline ? details : null}
+                      renderDetail={isInline ? renderDetail : undefined}
+                    />
+                  );
+                })}
+              </div>
             </div>
+            <div className="kanoza-zoom">
+              <button
+                type="button"
+                className="kanoza-button"
+                data-testid="kanoza-zoom-in"
+                aria-label="Zoom in"
+                onClick={() => controller.zoomIn()}
+              >
+                +
+              </button>
+              <button
+                type="button"
+                className="kanoza-button"
+                data-testid="kanoza-zoom-out"
+                aria-label="Zoom out"
+                onClick={() => controller.zoomOut()}
+              >
+                −
+              </button>
+            </div>
+            {legend && (
+              <div className="kanoza-legend" data-testid="kanoza-legend">
+                <span className="kanoza-legend-item">
+                  <span className="kanoza-legend-line" />
+                  Reports to
+                </span>
+                <span className="kanoza-legend-item">
+                  <span className="kanoza-legend-line kanoza-legend-line--dotted" />
+                  Dotted line
+                </span>
+              </div>
+            )}
+            {details?.mode === 'popover' && (
+              <Details details={details} controller={controller} renderDetail={renderDetail} />
+            )}
           </div>
-          <div className="kanoza-zoom">
-            <button
-              type="button"
-              className="kanoza-button"
-              data-testid="kanoza-zoom-in"
-              aria-label="Zoom in"
-              onClick={() => controller.zoomIn()}
-            >
-              +
-            </button>
-            <button
-              type="button"
-              className="kanoza-button"
-              data-testid="kanoza-zoom-out"
-              aria-label="Zoom out"
-              onClick={() => controller.zoomOut()}
-            >
-              −
-            </button>
-          </div>
+          {details?.mode === 'panel' && (
+            <Details details={details} controller={controller} renderDetail={renderDetail} />
+          )}
         </div>
       </div>
     );

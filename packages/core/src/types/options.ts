@@ -2,11 +2,14 @@ import type { FieldMap, OrgRow } from './model';
 
 export type FieldType = 'text' | 'email' | 'phone' | 'date';
 
-/** One line in the details view. `key` is a property name in the caller's row. */
+/**
+ * One line in the details view. `key` is a chart field (such as `email`, also `id` and `manager`) or
+ * else a property name in the caller's row.
+ */
 export interface FieldDef {
   readonly key: string;
   readonly label: string;
-  /** Default `'text'`. */
+  /** Default: the type of the standard field with this key, else `'text'`. */
   readonly type?: FieldType;
 }
 

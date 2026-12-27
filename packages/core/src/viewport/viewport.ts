@@ -9,6 +9,8 @@ export interface ViewportBinding {
   apply(transform: Transform): void;
   /** Reports every move, by the user or by `apply`. Returns an unsubscribe function. */
   onChange(listener: (transform: Transform) => void): () => void;
+  /** Reports changes of `size`. Optional; returns an unsubscribe function. */
+  onResize?(listener: () => void): () => void;
   destroy(): void;
 }
 
@@ -25,6 +27,9 @@ export const VIEWPORT_DEFAULTS: Readonly<Required<ViewportOptions>> = Object.fre
   padding: 32,
   zoomStep: 1.25,
 });
+
+/** Space `reveal` leaves around the box; enough for the toggle below a card. */
+const REVEAL_MARGIN = 16;
 
 export class Viewport {
   private transform: Transform = { ...IDENTITY };
@@ -65,6 +70,24 @@ export class Viewport {
     if (!size) return;
     const k = clampScale(Math.max(this.transform.k, 1), this.options);
     this.binding.apply(centerTransform(rect, size, k));
+  }
+
+  /**
+   * Pans as little as needed to show `rect` above the bottom `covered` pixels, without zooming. A box
+   * too large for that space is aligned to its top left.
+   */
+  reveal(rect: Rect, covered = 0): void {
+    const size = this.visibleSize();
+    if (!size) return;
+    const { x, y, k } = this.transform;
+    const shift = (start: number, length: number, end: number): number => {
+      if (start < REVEAL_MARGIN) return REVEAL_MARGIN - start;
+      const over = start + length - (end - REVEAL_MARGIN);
+      return over > 0 ? -Math.min(over, start - REVEAL_MARGIN) : 0;
+    };
+    const dx = shift(x + rect.x * k, rect.width * k, size.width);
+    const dy = shift(y + rect.y * k, rect.height * k, size.height - covered);
+    if (dx !== 0 || dy !== 0) this.binding.apply({ x: x + dx, y: y + dy, k });
   }
 
   zoomIn(): void {

@@ -1,8 +1,10 @@
+import { popoverPosition, resolveDetailBody } from '../details';
+import type { DetailBody, PopoverPosition } from '../details';
 import type { Connector, LayoutEngine, LayoutResult, PositionedNode } from '../layout';
-import type { NodeType, OrgNode, Orientation } from '../types';
+import type { DetailMode, NodeType, OrgNode, Orientation } from '../types';
 import type { Rect, Transform } from '../viewport';
 import { hasUnloadedChildren, teamCountOf } from './state';
-import type { ChartState } from './state';
+import type { ChartState, ExportStatus, SearchView } from './state';
 
 /**
  * A visible card. `x` and `y` place it in the stage. `width` and `height` are the space it was given;
@@ -24,6 +26,8 @@ export interface NodeView extends PositionedNode {
   readonly expanded: boolean;
   readonly selected: boolean;
   readonly loading: boolean;
+  /** Its children could not be loaded; expanding it tries again. */
+  readonly loadFailed: boolean;
   readonly match: boolean;
   /** For `aria-level`; 1 for a root. */
   readonly level: number;
@@ -34,6 +38,26 @@ export interface NodeView extends PositionedNode {
   /** The whole mapped row, for details. */
   readonly person: OrgNode;
 }
+
+/** The details of the selected person, ready to draw. */
+export interface DetailsView {
+  /** Which container to draw: side panel, popover beside the card, or inside the card. */
+  readonly mode: DetailMode;
+  readonly id: string;
+  readonly person: OrgNode;
+  /** The name, or else the id. */
+  readonly heading: string;
+  /** Title and department; can be `''`. */
+  readonly subtitle: string;
+  readonly initials: string;
+  readonly photo: string;
+  readonly body: DetailBody;
+  /** Set for a popover only. */
+  readonly position: PopoverPosition | null;
+}
+
+/** What the result list shows. */
+export type SearchStatus = 'closed' | 'busy' | 'error' | 'empty' | 'results';
 
 /** What a wrapper draws. An unchanged snapshot, node or connector keeps its identity. */
 export interface ChartSnapshot {
@@ -47,6 +71,31 @@ export interface ChartSnapshot {
   readonly orientation: Orientation;
   /** The selected person, also while its card is hidden in a collapsed branch. */
   readonly selected: OrgNode | null;
+  readonly search: SearchView;
+  readonly searchStatus: SearchStatus;
+  /** Text to show in place of results; `''` when there are some or the list is closed. */
+  readonly searchMessage: string;
+  /** `null` while nothing is selected, or the card a popover or inline view belongs to is hidden. */
+  readonly details: DetailsView | null;
+  readonly toolbar: boolean;
+  /** Whether a dotted line is drawn, so that a legend is needed. */
+  readonly legend: boolean;
+  readonly exportStatus: ExportStatus;
+}
+
+const SEARCH_MESSAGES: Readonly<Record<SearchStatus, string>> = {
+  closed: '',
+  busy: 'Searching…',
+  error: 'Search failed. Change the text to try again.',
+  empty: 'No matches',
+  results: '',
+};
+
+function searchStatusOf({ open, error, busy, results }: SearchView): SearchStatus {
+  if (!open) return 'closed';
+  if (error) return 'error';
+  if (busy) return 'busy';
+  return results.length > 0 ? 'results' : 'empty';
 }
 
 function initialsOf({ name, type }: OrgNode): string {
@@ -85,7 +134,8 @@ function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): N
       expandable: tree.childrenOf.has(id) || hasUnloadedChildren(state, person),
       expanded: state.expandedIds.has(id),
       selected: state.selectedId === id,
-      loading: state.loadingIds.has(id),
+      loading: state.loads.get(id) === 'loading',
+      loadFailed: state.loads.get(id) === 'failed',
       match: state.matchIds.has(id),
       level,
       posInSet,
@@ -94,6 +144,32 @@ function toNodeViews(state: ChartState, positions: readonly PositionedNode[]): N
     };
   });
 }
+
+type DetailContent = Omit<DetailsView, 'mode' | 'position'>;
+
+function toDetailContent({ tree, selectedId, detailOptions, nativeTemplate }: ChartState): DetailContent | null {
+  const person = selectedId === null ? undefined : tree.nodes.get(selectedId);
+  if (!person) return null;
+  return {
+    id: person.id,
+    person,
+    heading: person.name || person.id,
+    subtitle: [person.title, person.department].filter(Boolean).join(' · '),
+    initials: initialsOf(person),
+    photo: person.photo,
+    body: resolveDetailBody({ person, tree }, detailOptions, nativeTemplate),
+  };
+}
+
+type Placement = { readonly position: PopoverPosition | null } | null;
+
+/** Where each mode shows the details; `null` when it cannot, as the card is hidden. */
+const PLACEMENTS: Readonly<Record<DetailMode, (state: ChartState, card: PositionedNode | undefined) => Placement>> = {
+  panel: () => ({ position: null }),
+  inline: (_, card) => (card ? { position: null } : null),
+  popover: (state, card) =>
+    card ? { position: popoverPosition(card, state.transform, state.viewportSize) } : null,
+};
 
 /** Whether two objects of the same type hold the same values. */
 export function isShallowEqual<T extends object>(a: T, b: T): boolean {
@@ -114,11 +190,14 @@ function reuseItems<T extends { readonly id: string }>(previous: readonly T[] = 
 }
 
 const LAYOUT_KEYS = ['tree', 'expandedIds', 'sizes', 'orientation', 'compact'] as const satisfies (keyof ChartState)[];
-const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'loadingIds', 'matchIds'] as const;
+const NODE_KEYS = [...LAYOUT_KEYS, 'lazy', 'selectedId', 'loads', 'matchIds'] as const;
+const DETAIL_KEYS = ['tree', 'selectedId', 'detailOptions', 'nativeTemplate'] as const satisfies (keyof ChartState)[];
 
 /** Turns states into snapshots, and runs the layout only when something it depends on changed. */
 export function createSnapshotSelector(engine: LayoutEngine): (state: ChartState) => ChartSnapshot {
-  let last: { state: ChartState; layout: LayoutResult; snapshot: ChartSnapshot } | undefined;
+  let last:
+    | { state: ChartState; layout: LayoutResult; content: DetailContent | null; snapshot: ChartSnapshot }
+    | undefined;
 
   return (state) => {
     const previous = last;
@@ -128,15 +207,30 @@ export function createSnapshotSelector(engine: LayoutEngine): (state: ChartState
 
     const layout = previous && isSame(LAYOUT_KEYS) ? previous.layout : engine.layout(state);
     const old = previous?.snapshot;
+    const content = previous && isSame(DETAIL_KEYS) ? previous.content : toDetailContent(state);
+    const card = content ? layout.nodes.find((node) => node.id === content.id) : undefined;
+    const placement = content && PLACEMENTS[state.detailMode](state, card);
+    const position = placement?.position ? reuse(old?.details?.position ?? undefined, placement.position) : null;
+    const details = content && placement ? reuse(old?.details ?? undefined, { ...content, mode: state.detailMode, position }) : null;
+    const connectors = layout === previous?.layout ? previous.snapshot.connectors : reuseItems(old?.connectors, layout.connectors);
+    const searchStatus = searchStatusOf(state.search);
+
     const snapshot = reuse<ChartSnapshot>(old, {
       nodes: old && isSame(NODE_KEYS) ? old.nodes : reuseItems(old?.nodes, toNodeViews(state, layout.nodes)),
-      connectors: layout === previous?.layout ? previous.snapshot.connectors : reuseItems(old?.connectors, layout.connectors),
+      connectors,
       bounds: reuse(old?.bounds, layout.bounds),
       transform: state.transform,
       orientation: state.orientation,
       selected: state.selectedId === null ? null : (state.tree.nodes.get(state.selectedId) ?? null),
+      search: state.search,
+      searchStatus,
+      searchMessage: SEARCH_MESSAGES[searchStatus],
+      details,
+      toolbar: state.toolbar,
+      legend: connectors.some(({ kind }) => kind === 'dashed'),
+      exportStatus: state.exportStatus,
     });
-    last = { state, layout, snapshot };
+    last = { state, layout, content, snapshot };
     return snapshot;
   };
 }

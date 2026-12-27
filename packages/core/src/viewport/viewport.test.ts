@@ -72,3 +72,15 @@ describe('Viewport', () => {
     expect(binding.destroy).toHaveBeenCalled();
   });
 });
+
+describe('reveal', () => {
+  it('pans just enough to show a box above the covered part, without zooming', () => {
+    const binding = fakeBinding({ width: 400, height: 600 });
+    const viewport = new Viewport(binding);
+    viewport.reveal({ x: 500, y: 450, width: 200, height: 84 }, 350);
+    expect(viewport.getTransform()).toEqual({ x: -316, y: -300, k: 1 });
+    const moved = viewport.getTransform();
+    viewport.reveal({ x: 500, y: 450, width: 200, height: 84 }, 350);
+    expect(viewport.getTransform()).toBe(moved);
+  });
+});

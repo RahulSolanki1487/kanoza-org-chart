@@ -23,6 +23,7 @@ export function createD3ZoomBinding(element: HTMLElement, options: Partial<Scale
     .on('zoom', ({ transform: { x, y, k } }) => {
       for (const listener of listeners) listener({ x, y, k });
     });
+  let observer: ResizeObserver | undefined;
   const selection = select<HTMLElement, unknown>(element);
   const previousTouchAction = element.style.touchAction;
   element.style.touchAction = 'none';
@@ -39,7 +40,15 @@ export function createD3ZoomBinding(element: HTMLElement, options: Partial<Scale
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    onResize(listener) {
+      if (typeof ResizeObserver === 'undefined') return () => {};
+      observer?.disconnect();
+      observer = new ResizeObserver(() => listener());
+      observer.observe(element);
+      return () => observer?.disconnect();
+    },
     destroy() {
+      observer?.disconnect();
       selection.on('.zoom', null);
       behavior.on('zoom', null);
       element.style.touchAction = previousTouchAction;
