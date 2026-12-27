@@ -1,6 +1,6 @@
 {
   "name": "kanoza-orgchart-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Framework-free core of the Kanoza interactive org chart: tree, layout, store, viewport, search, export and theme.",
   "keywords": [
     "org-chart",

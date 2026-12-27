@@ -53,7 +53,7 @@ corepack pnpm -C packages/react pack --pack-destination ../../../kanoza-tarballs
 Replace `react` with `vue` or `angular` if needed. In your app, install the core and wrapper files in one command:
 
 ```
-npm install ../kanoza-tarballs/kanoza-orgchart-core-0.1.0.tgz ../kanoza-tarballs/kanoza-orgchart-react-0.1.0.tgz
+npm install ../kanoza-tarballs/kanoza-orgchart-core-1.0.0.tgz ../kanoza-tarballs/kanoza-orgchart-react-1.0.0.tgz
 ```
 
 The destination is relative to the package folder, so the files land next to the clone.

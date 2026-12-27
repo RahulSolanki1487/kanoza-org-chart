@@ -1,6 +1,6 @@
 {
   "name": "kanoza-orgchart-angular",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Interactive org chart component for Angular.",
   "keywords": [
     "org-chart",

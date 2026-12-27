@@ -1,6 +1,6 @@
 {
   "name": "kanoza-orgchart-vue",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Interactive org chart component for Vue 3.",
   "keywords": [
     "org-chart",
