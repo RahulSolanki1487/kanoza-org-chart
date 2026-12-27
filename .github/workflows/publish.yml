@@ -1,4 +1,4 @@
-# Publishes the four packages to npm when a `v<version>` tag is pushed, using npm trusted publishing (no token).
+# Publishes the four packages to npm when a `v<version>` tag is pushed, using npm trusted publishing, or the NPM_TOKEN secret until that is set up.
 # Pull requests and manual runs do everything except publish. See RELEASING.md.
 name: publish
 
@@ -64,3 +64,6 @@ jobs:
           name: packages
           path: release
       - run: node scripts/publish-tarballs.mjs release
+        env:
+          # For the first release, before npm trusted publishing can be set up. See RELEASING.md.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
