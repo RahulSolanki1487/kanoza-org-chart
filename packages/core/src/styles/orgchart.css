@@ -1,0 +1,673 @@
+/*
+ * kanoza-orgchart theme. Every colour is a --kanoza-* variable mapped to a Bootstrap 5.3
+ * variable with a fallback, so it works with or without Bootstrap. Override the --kanoza-*
+ * variables on .kanoza-orgchart to re-theme.
+ */
+
+/* ---------- Theme variables ---------- */
+
+.kanoza-orgchart,
+[data-bs-theme="dark"] .kanoza-orgchart[data-bs-theme="light"] {
+  --kanoza-font: var(--bs-body-font-family, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  --kanoza-text: var(--bs-body-color, #212529);
+  --kanoza-muted: var(--bs-secondary-color, #6c757d);
+  --kanoza-canvas: var(--bs-tertiary-bg, #f8f9fa);
+  --kanoza-surface: var(--bs-body-bg, #fff);
+  --kanoza-hover: var(--bs-secondary-bg, #e9ecef);
+  --kanoza-border: var(--bs-border-color, #dee2e6);
+  --kanoza-accent: var(--bs-primary, #0d6efd);
+  --kanoza-on-accent: var(--bs-white, #fff);
+  --kanoza-link: var(--bs-link-color, #0a58ca);
+  /* The selected card's border and the focus ring. */
+  --kanoza-focus: var(--kanoza-accent);
+  --kanoza-avatar-bg: var(--bs-primary-bg-subtle, #cfe2ff);
+  --kanoza-avatar-text: #084298;
+  --kanoza-connector: var(--bs-gray-500, #adb5bd);
+  --kanoza-dotted: var(--bs-purple, #6f42c1);
+  --kanoza-match-bg: var(--bs-warning-bg-subtle, #fff3cd);
+  --kanoza-match-border: #997404;
+  --kanoza-vacant-border: var(--bs-secondary, #6c757d);
+  --kanoza-error: var(--bs-danger, #dc3545);
+  --kanoza-label: #5c636a;
+  --kanoza-row-border: var(--bs-secondary-bg, #e9ecef);
+  --kanoza-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.08);
+  --kanoza-radius: 12px;
+  --kanoza-card-width: 200px;
+  --kanoza-card-height: 84px;
+  --kanoza-touch: 44px;
+  --kanoza-toolbar-height: 64px;
+  --kanoza-panel-width: 340px;
+  color-scheme: light;
+}
+
+[data-bs-theme="dark"] .kanoza-orgchart,
+.kanoza-orgchart[data-bs-theme="dark"] {
+  --kanoza-text: var(--bs-body-color, #dee2e6);
+  --kanoza-muted: var(--bs-secondary-color, #adb5bd);
+  --kanoza-canvas: var(--bs-body-bg, #212529);
+  --kanoza-surface: var(--bs-tertiary-bg, #2b3035);
+  --kanoza-hover: var(--bs-secondary-bg, #343a40);
+  --kanoza-border: var(--bs-border-color, #495057);
+  --kanoza-avatar-bg: var(--bs-primary-bg-subtle, #031633);
+  --kanoza-avatar-text: #9ec5fe;
+  --kanoza-connector: var(--bs-gray-600, #6c757d);
+  --kanoza-label: #adb5bd;
+  --kanoza-link: var(--bs-link-color, #6ea8fe);
+  --kanoza-focus: #6ea8fe;
+  --kanoza-error: var(--bs-danger-text-emphasis, #ea868f);
+  --kanoza-row-border: var(--bs-secondary-bg, #343a40);
+  --kanoza-dotted: #a98eda;
+  --kanoza-match-bg: var(--bs-warning-bg-subtle, #332701);
+  --kanoza-match-border: #ffda6a;
+  --kanoza-vacant-border: var(--bs-secondary-color, #adb5bd);
+  --kanoza-shadow: 0 0.125rem 0.5rem rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+/* ---------- Layout ---------- */
+
+.kanoza-orgchart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  /* Unlike `hidden`, focusing a card outside the area cannot scroll it; the chart pans instead. */
+  overflow: clip;
+  background: var(--kanoza-canvas);
+  color: var(--kanoza-text);
+  font-family: var(--kanoza-font);
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.kanoza-orgchart *,
+.kanoza-orgchart *::before,
+.kanoza-orgchart *::after {
+  box-sizing: border-box;
+}
+
+.kanoza-orgchart :focus-visible {
+  outline: 2px solid var(--kanoza-focus);
+  outline-offset: 2px;
+}
+
+/* Thicker and further out than the selected card's border, so that the two can be told apart. */
+.kanoza-orgchart .kanoza-card-main:focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}
+
+.kanoza-body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.kanoza-viewport {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  overflow: clip;
+  cursor: grab;
+  touch-action: none;
+}
+
+.kanoza-viewport--panning {
+  cursor: grabbing;
+}
+
+.kanoza-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+/* ---------- Connectors ---------- */
+
+.kanoza-connectors {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.kanoza-connector {
+  fill: none;
+  stroke: var(--kanoza-connector);
+  stroke-width: 1.5px;
+}
+
+.kanoza-connector--dotted {
+  stroke: var(--kanoza-dotted);
+  stroke-dasharray: 5 5;
+}
+
+/* ---------- Node card ---------- */
+
+.kanoza-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--kanoza-card-width);
+}
+
+.kanoza-card {
+  position: relative;
+  width: var(--kanoza-card-width);
+  min-height: var(--kanoza-card-height);
+  border: 1px solid var(--kanoza-border);
+  border-radius: var(--kanoza-radius);
+  background: var(--kanoza-surface);
+  box-shadow: var(--kanoza-shadow);
+}
+
+/* The clickable part of a card. */
+.kanoza-card-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  /* The card's 1px borders are part of its height. */
+  min-height: calc(var(--kanoza-card-height) - 2px);
+  padding: 11px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.kanoza-card-error {
+  display: block;
+  padding: 0 12px 16px;
+  color: var(--kanoza-error);
+  font-size: 0.75rem;
+}
+
+.kanoza-avatar {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--kanoza-avatar-bg);
+  color: var(--kanoza-avatar-text);
+  font-weight: 600;
+}
+
+.kanoza-avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.kanoza-card-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.kanoza-name,
+.kanoza-title,
+.kanoza-department {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanoza-name {
+  font-weight: 600;
+}
+
+.kanoza-title,
+.kanoza-department {
+  color: var(--kanoza-muted);
+  font-size: 0.75rem;
+}
+
+.kanoza-badge {
+  position: absolute;
+  top: -9px;
+  inset-inline-end: 12px;
+  padding: 0 8px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 999px;
+  background: var(--kanoza-surface);
+  color: var(--kanoza-muted);
+  font-size: 0.6875rem;
+}
+
+/* Expand/collapse: a small pill with a 44px hit area around it. */
+.kanoza-toggle {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 36px;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 999px;
+  background: var(--kanoza-surface);
+  color: var(--kanoza-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+
+.kanoza-toggle::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--kanoza-touch);
+  height: var(--kanoza-touch);
+  transform: translate(-50%, -50%);
+}
+
+.kanoza-toggle:hover {
+  background: var(--kanoza-hover);
+}
+
+/* ---------- Node states ---------- */
+
+.kanoza-card--vacant {
+  border: 1.5px dashed var(--kanoza-vacant-border);
+  box-shadow: none;
+}
+
+.kanoza-card--vacant .kanoza-avatar {
+  border: 1.5px dashed var(--kanoza-vacant-border);
+  background: transparent;
+  color: var(--kanoza-muted);
+}
+
+.kanoza-card--vacant .kanoza-name {
+  color: var(--kanoza-muted);
+}
+
+.kanoza-card--match {
+  border-color: var(--kanoza-match-border);
+  background: var(--kanoza-match-bg);
+}
+
+/* box-shadow keeps the 2px accent without changing the measured size. */
+.kanoza-card--selected {
+  border-color: var(--kanoza-focus);
+  box-shadow: 0 0 0 1px var(--kanoza-focus), var(--kanoza-shadow);
+}
+
+.kanoza-card--loading .kanoza-card-main {
+  cursor: progress;
+}
+
+.kanoza-card--failed {
+  border-color: var(--kanoza-error);
+}
+
+.kanoza-spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--kanoza-border);
+  border-top-color: var(--kanoza-accent);
+  border-radius: 50%;
+  animation: kanoza-spin 0.8s linear infinite;
+}
+
+@keyframes kanoza-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Toolbar ---------- */
+
+.kanoza-canvas {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kanoza-toolbar-error {
+  color: var(--kanoza-error);
+  font-size: 0.75rem;
+}
+
+.kanoza-search-message {
+  padding: 8px 12px;
+  color: var(--kanoza-muted);
+}
+
+.kanoza-toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--kanoza-toolbar-height);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--kanoza-border);
+  background: var(--kanoza-surface);
+}
+
+.kanoza-search {
+  position: relative;
+  flex: 1;
+  max-width: 320px;
+}
+
+.kanoza-search-input {
+  width: 100%;
+  height: var(--kanoza-touch);
+  padding: 0 12px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem; /* stops iOS zooming on focus */
+}
+
+.kanoza-search-input::placeholder {
+  color: var(--kanoza-muted);
+  opacity: 1;
+}
+
+.kanoza-search-popup {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  box-shadow: var(--kanoza-shadow);
+}
+
+.kanoza-search-results {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.kanoza-search-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--kanoza-touch);
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.kanoza-search-result:hover,
+.kanoza-search-result--active {
+  background: var(--kanoza-hover);
+}
+
+.kanoza-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--kanoza-touch);
+  min-height: var(--kanoza-touch);
+  padding: 0 12px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kanoza-button:hover {
+  background: var(--kanoza-hover);
+}
+
+.kanoza-button--active,
+.kanoza-button--primary {
+  border-color: var(--kanoza-accent);
+  background: var(--kanoza-accent);
+  color: var(--kanoza-on-accent);
+}
+
+.kanoza-button--active:hover,
+.kanoza-button--primary:hover {
+  background: var(--kanoza-accent);
+}
+
+.kanoza-select {
+  min-height: var(--kanoza-touch);
+  padding: 0 8px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.kanoza-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- Zoom buttons ---------- */
+
+.kanoza-zoom {
+  position: absolute;
+  z-index: 10;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kanoza-zoom .kanoza-button {
+  box-shadow: var(--kanoza-shadow);
+  font-size: 1.25rem;
+}
+
+/* ---------- Legend ---------- */
+
+.kanoza-legend {
+  position: absolute;
+  z-index: 10;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--kanoza-border);
+  border-radius: 8px;
+  background: var(--kanoza-surface);
+  color: var(--kanoza-muted);
+  font-size: 0.75rem;
+}
+
+.kanoza-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kanoza-legend-line {
+  width: 24px;
+  border-top: 1.5px solid var(--kanoza-connector);
+}
+
+.kanoza-legend-line--dotted {
+  border-top: 1.5px dashed var(--kanoza-dotted);
+}
+
+/* ---------- Details: side panel, popover, inline ---------- */
+
+.kanoza-panel {
+  display: flex;
+  flex: 0 0 var(--kanoza-panel-width);
+  flex-direction: column;
+  width: var(--kanoza-panel-width);
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--kanoza-border);
+  background: var(--kanoza-surface);
+}
+
+.kanoza-popover {
+  position: absolute;
+  z-index: 20;
+  width: 280px;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--kanoza-border);
+  border-radius: var(--kanoza-radius);
+  background: var(--kanoza-surface);
+  box-shadow: var(--kanoza-shadow);
+}
+
+.kanoza-details-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--kanoza-border);
+}
+
+.kanoza-details-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.kanoza-details-close {
+  flex: 0 0 var(--kanoza-touch);
+}
+
+.kanoza-details-body {
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+
+.kanoza-details-list {
+  margin: 0;
+}
+
+.kanoza-details-label {
+  color: var(--kanoza-muted);
+  font-size: 0.75rem;
+}
+
+.kanoza-details-value {
+  min-width: 0;
+  margin: 0;
+  text-align: end;
+}
+
+.kanoza-details-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.kanoza-details-row + .kanoza-details-row {
+  border-top: 1px solid var(--kanoza-row-border);
+}
+
+.kanoza-details-row .kanoza-details-label {
+  flex: 0 0 auto;
+  color: var(--kanoza-label);
+}
+
+.kanoza-details-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: var(--kanoza-touch);
+  /* A 44px target that does not make the row taller. */
+  margin-block: -12px;
+}
+
+/* Links in the field list and in custom templates. */
+.kanoza-details-body a {
+  color: var(--kanoza-link);
+}
+
+.kanoza-details-inline {
+  padding: 4px 4px 12px;
+  border-top: 1px solid var(--kanoza-border);
+  overflow-wrap: anywhere;
+  cursor: auto;
+}
+
+/* Only the close button: the card above already says who this is. */
+.kanoza-details-inline .kanoza-details-header {
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- Narrow screens: bottom sheet ---------- */
+
+@media (max-width: 599.98px) {
+  .kanoza-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .kanoza-search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  /* !important beats the inline coordinates a wrapper sets on the popover. */
+  .kanoza-panel,
+  .kanoza-popover {
+    position: absolute;
+    z-index: 25;
+    top: auto !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: auto;
+    max-height: 70% !important;
+    overflow-y: auto;
+    border: 0;
+    border-top: 1px solid var(--kanoza-border);
+    border-radius: 16px 16px 0 0;
+    box-shadow: 0 -0.25rem 1rem rgba(0, 0, 0, 0.2);
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .kanoza-legend {
+    top: 12px;
+    bottom: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kanoza-spinner {
+    animation-duration: 3s;
+  }
+}

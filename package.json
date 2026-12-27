@@ -1,0 +1,28 @@
+{
+  "name": "kanoza-org-chart",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "corepack pnpm -r run typecheck",
+    "test": "vitest run",
+    "build": "corepack pnpm -r run build",
+    "ci": "node scripts/ci.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^10.0.0",
+    "globals": "^17.0.0",
+    "typescript": "~5.8.3",
+    "typescript-eslint": "^8.60.0",
+    "vite": "^7.3.0",
+    "vitest": "^4.1.0"
+  }
+}

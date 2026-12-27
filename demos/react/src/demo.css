@@ -1,0 +1,43 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+}
+
+[data-bs-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-bs-theme='dark'] body {
+  background: #212529;
+  color: #dee2e6;
+}
+
+[data-bs-theme='dark'] .demo-controls {
+  border-color: #495057;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.demo-controls button,
+.demo-controls select {
+  min-height: 44px;
+  padding: 0 12px;
+}
+
+.demo-chart {
+  flex: 1;
+  min-height: 0;
+}

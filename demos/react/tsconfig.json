@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "paths": {
+      "kanoza-orgchart-core": ["../../packages/core/src/index.ts"],
+      "kanoza-orgchart-react": ["../../packages/react/src/index.ts"]
+    }
+  },
+  "include": ["src"]
+}
